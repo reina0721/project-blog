@@ -1,0 +1,45 @@
+:root {
+  /* 抽屉遮罩和阅读控件 */
+  --drawer-viewport-shrink: .055;
+  --drawer-viewport-radius: 22px;
+  --drawer-scrim-rgb: 19 30 56;
+  --drawer-scrim-opacity: .22;
+  --mermaid-preview-control-background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23435c80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='6.25'/%3E%3Cpath d='m15 15 5 5M7.25 10h5.5M10 7.25v5.5'/%3E%3C/svg%3E") center / 15px no-repeat;
+
+  /* 页头与主导航 */
+  --shell-grid-image: linear-gradient(to right, #4368b107 1px, transparent 1px),linear-gradient(to bottom, #4368b107 1px, transparent 1px);
+  --shell-site-viewport-background-size: clamp(88px,8.6vw,176px) clamp(88px,8.6vw,176px);
+  --shell-brand-trail-background: linear-gradient(currentColor 0 19%,transparent 19% 40%,currentColor 40% 60%,transparent 60%);
+
+  /* 首页的个人介绍与最近文章 */
+  --home-stage-field-mask-image: linear-gradient(180deg,transparent 0%,#0008 38%,#000c 94%);
+  --home-orbit-trace-stroke-width: 1.65;
+  --home-orbit-trace-opacity: .53;
+  --home-orbit-tip-stroke-width: 3;
+  --home-orbit-streaks-opacity: .55;
+  --home-portrait-before-opacity: .5;
+  --home-portrait-before-clip-path: polygon(0 0,100% 31%,57% 100%);
+  --home-heading-key-clip-path: polygon(0 0,100% 0,88% 100%,0 100%);
+
+  /* 控件交互反馈 */
+  --controls-glyph-detail-opacity: .48;
+
+  /* 导航抽屉 */
+  --drawer-nav-box-shadow-mobile: 0 4px 20px #1a2d4829;
+  --drawer-panel-box-shadow-mobile: 3px 0 20px #12234816;
+
+  /* 文章图廊 */
+  --gallery-toolbar-frame-background: linear-gradient(to bottom, rgb(8 11 17 / 82%), transparent);
+  --gallery-toolbar-background: rgb(255 255 255 / 7%);
+  --gallery-viewer-navigation-background: rgb(12 18 28 / 76%);
+  --gallery-footer-background: linear-gradient(to top, rgb(8 11 17 / 88%), transparent);
+  --gallery-thumbnails-opacity: .65;
+  --gallery-caption-background: rgb(12 18 28 / 78%);
+
+  /* 首页与阅读区背景 */
+  --home-stage-stripes: repeating-linear-gradient(124deg, transparent 0 4px, color-mix(in srgb, var(--blue) 6%, transparent) 4px 5px, transparent 5px 8px);
+  --home-portrait-stripes: repeating-linear-gradient(126deg, var(--blue) 0 2px, transparent 2px 7px);
+  --home-recent-surface: color-mix(in srgb, var(--blue) 3%, var(--surface));
+  --pages-timeline-line-color: color-mix(in srgb, var(--blue) 40%, var(--surface));
+  --pages-profile-surface: linear-gradient(115deg, color-mix(in srgb, var(--blue) 13%, var(--surface)), var(--quiet-blue) 70%);
+}

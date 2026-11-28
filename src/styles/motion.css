@@ -8,25 +8,24 @@ html { view-transition-name: none; }
 }
 [data-reading-return] { position: relative; }
 [data-reading-return]::after {
-  content:""; position:absolute; pointer-events:none; z-index:2;
-  inset-inline-start:6px; top:50%; translate:0 -50%; width:3px;
-  height:clamp(18px,44%,30px); border-radius:2px; background:var(--blue);
+  content:""; position:absolute; pointer-events:none; z-index:var(--route-reading-return-after-z-index);
+  inset-inline-start:var(--route-reading-return-after-inset-inline-start); top:50%; translate:var(--route-reading-return-after-translate); width:var(--route-reading-return-after-width);
+  height:var(--route-reading-return-after-height); border-radius:var(--route-reading-return-after-border-radius); background:var(--blue);
 }
 @keyframes source-line { 0%,66% { opacity:1; } to { opacity:0; } }
 @media (prefers-reduced-motion:no-preference) {
-  [data-reading-return]::after { animation:source-line 850ms ease-out both; }
+  [data-reading-return]::after { animation:source-line var(--reading-return-duration) ease-out both; }
 }
 
 :root[data-page-motion] {
-  --pane-out:-12px; --pane-in:16px;
-  --old-clip:inset(0 0 0 100%); --new-clip:inset(0 100% 0 0);
-  --route-ease:cubic-bezier(.2,.7,.24,1);
+  --pane-out:calc(-1 * var(--route-pane-out));
+  --old-clip:var(--route-page-motion-old-clip); --new-clip:var(--route-page-motion-new-clip);
 }
 :root[data-motion-direction="back"] {
-  --pane-out:12px; --pane-in:-16px;
-  --old-clip:inset(0 100% 0 0); --new-clip:inset(0 0 0 100%);
+  --pane-out:var(--route-pane-out);
+  --old-clip:var(--route-motion-direction-old-clip); --new-clip:var(--route-motion-direction-new-clip);
 }
-:root[data-motion-leading] { --lead-travel:clamp(36px,calc(var(--bar-height) * .76),48px); }
+:root[data-motion-leading] { --lead-travel:clamp(var(--route-leading-min), calc(var(--bar-height) * var(--route-leading-height-ratio)), var(--touch-target)); }
 :root[data-motion-leading="open"] {
   --lead-exit:calc(0px - var(--lead-travel));
   --lead-enter:var(--lead-travel);
@@ -36,7 +35,7 @@ html { view-transition-name: none; }
   --lead-enter:calc(0px - var(--lead-travel));
 }
 
-.main-nav .nav-item[data-nav-pending] { color:var(--strong-blue); }
+.main-nav .nav-item[data-nav-pending] { color:var(--action-ink); }
 :root[data-motion-driver="native"][data-motion-marker] .main-nav [aria-current="page"] .nav-marker { view-transition-name:active-nav-marker; }
 :root[data-motion-driver="native"][data-motion-leading] .site-leading { view-transition-name:header-leading; }
 :root[data-motion-arriving-header] .site-header { view-transition-name:arriving-header; }
@@ -47,74 +46,74 @@ html { view-transition-name: none; }
 
 /* The border between the two snapshots moves once. The arriving page never
    overprints the outgoing paragraph. Neither header nor drawer rides the page. */
-::view-transition-group(page-leaving) { z-index:1; animation:close-plane 210ms var(--route-ease) var(--plane-delay,90ms) both; }
-::view-transition-group(page-arriving) { z-index:2; animation:open-plane 210ms var(--route-ease) var(--plane-delay,90ms) both; }
-::view-transition-old(page-leaving) { animation:retire-plane 200ms cubic-bezier(.35,.02,.6,1) both; mix-blend-mode:normal; }
-::view-transition-new(page-arriving) { animation:arrive-surface 210ms var(--route-ease) var(--plane-delay,90ms) both; mix-blend-mode:normal; }
+::view-transition-group(page-leaving) { z-index:1; animation:close-plane var(--route-plane-duration) var(--route-ease) var(--plane-delay,var(--route-plane-delay)) both; }
+::view-transition-group(page-arriving) { z-index:var(--route-arriving-layer); animation:open-plane var(--route-plane-duration) var(--route-ease) var(--plane-delay,var(--route-plane-delay)) both; }
+::view-transition-old(page-leaving) { animation:retire-plane var(--route-retire-duration) var(--route-retire-ease) both; mix-blend-mode:normal; }
+::view-transition-new(page-arriving) { animation:arrive-surface var(--route-plane-duration) var(--route-ease) var(--plane-delay,var(--route-plane-delay)) both; mix-blend-mode:normal; }
 @keyframes close-plane { from { clip-path:inset(0); } to { clip-path:var(--old-clip); } }
 @keyframes open-plane { from { clip-path:var(--new-clip); } to { clip-path:inset(0); } }
-@keyframes retire-plane { from { translate:0; opacity:1; } to { translate:var(--pane-out) -34px; opacity:.12; } }
-@keyframes arrive-surface { from { opacity:.88; } to { opacity:1; } }
+@keyframes retire-plane { from { translate:0; opacity:1; } to { translate:var(--pane-out) var(--route-retire-up); opacity:var(--route-retire-opacity); } }
+@keyframes arrive-surface { from { opacity:var(--route-enter-opacity); } to { opacity:1; } }
 /* Give the list heading time to clear the moving letters. On return, the
    reading text recedes first and the original row comes back into view. */
-:root[data-motion-title="open"] { --title-delay:55ms; --title-duration:245ms; }
-:root[data-motion-title="close"] { --title-delay:20ms; --title-duration:280ms; --plane-delay:55ms; }
-:root[data-motion-title="close"]::view-transition-old(page-leaving) { animation-duration:85ms; animation-timing-function:ease-out; }
+:root[data-motion-title="open"] { --title-delay:var(--route-title-open-delay); --title-duration:var(--route-title-open-duration); }
+:root[data-motion-title="close"] { --title-delay:var(--route-title-close-delay); --title-duration:var(--route-title-close-duration); --plane-delay:var(--route-return-plane-delay); }
+:root[data-motion-title="close"]::view-transition-old(page-leaving) { animation-duration:var(--route-return-retire-duration); animation-timing-function:ease-out; }
 ::view-transition-group(.article-title) {
-  z-index:3; animation-duration:var(--title-duration,300ms); animation-delay:var(--title-delay,0ms);
-  animation-timing-function:cubic-bezier(.28,.57,.20,1); animation-fill-mode:both;
+  z-index:var(--route-article-title-z-index); animation-duration:var(--title-duration,var(--route-title-default-duration)); animation-delay:var(--title-delay,0ms);
+  animation-timing-function:var(--route-title-ease); animation-fill-mode:both;
 }
 ::view-transition-old(.article-title),::view-transition-old(active-nav-marker) { display:none; }
 ::view-transition-new(.article-title),::view-transition-new(active-nav-marker) { animation:none; mix-blend-mode:normal; object-position:left top; }
-::view-transition-group(active-nav-marker) { z-index:5; animation-duration:250ms; animation-timing-function:var(--route-ease); }
-::view-transition-group(header-leading) { z-index:5; animation:none; }
-::view-transition-group(arriving-header) { z-index:5; animation:none; }
+::view-transition-group(active-nav-marker) { z-index:var(--route-header-layer); animation-duration:var(--route-marker-duration); animation-timing-function:var(--route-ease); }
+::view-transition-group(header-leading) { z-index:var(--route-header-layer); animation:none; }
+::view-transition-group(arriving-header) { z-index:var(--route-header-layer); animation:none; }
 ::view-transition-new(arriving-header) { animation:none; mix-blend-mode:normal; }
 /* A restored page can have a hidden header. Discard unmatched outgoing art. */
 :root:not([data-motion-leading])::view-transition-group(header-leading),
 :root:not([data-motion-marker])::view-transition-group(active-nav-marker) { display:none; }
 ::view-transition-image-pair(header-leading) { overflow:clip; isolation:isolate; }
-::view-transition-old(header-leading) { animation:leading-out 380ms linear both; mix-blend-mode:normal; }
-::view-transition-new(header-leading) { animation:leading-in 440ms linear both; mix-blend-mode:normal; }
+::view-transition-old(header-leading) { animation:leading-out var(--route-leading-out) linear both; mix-blend-mode:normal; }
+::view-transition-new(header-leading) { animation:leading-in var(--route-leading-in) linear both; mix-blend-mode:normal; }
 /* A legible first beat, then two separate silhouettes at different heights.
    Clip the stationary slot, never the glyph that has to travel through it. */
 @keyframes leading-out {
   0%,8% { opacity:1; translate:0; animation-timing-function:ease-in; }
-  48% { opacity:.90; translate:0 calc(var(--lead-exit) * .42); animation-timing-function:ease-out; }
+  48% { opacity:var(--route-leading-out-48-opacity); translate:0 calc(var(--lead-exit) * var(--route-leading-out-travel-ratio)); animation-timing-function:ease-out; }
   82%,100% { opacity:0; translate:0 var(--lead-exit); }
 }
 @keyframes leading-in {
   0%,16% { opacity:0; translate:0 var(--lead-enter); animation-timing-function:ease-in; }
-  40% { opacity:.52; translate:0 calc(var(--lead-enter) * .60); animation-timing-function:cubic-bezier(.15,.7,.28,1); }
+  40% { opacity:var(--route-leading-in-40-opacity); translate:0 calc(var(--lead-enter) * var(--route-leading-in-travel-ratio)); animation-timing-function:var(--route-leading-in-40-animation-timing-function); }
   83%,100% { opacity:1; translate:0; }
 }
 
 /* Without native snapshots, animate the newly swapped content in place. */
 @media (prefers-reduced-motion:no-preference) {
-  [data-motion-driver="css"][data-motion-stage="enter"] #main { animation:arrive-surface 220ms ease-out both; }
+  [data-motion-driver="css"][data-motion-stage="enter"] #main { animation:arrive-surface var(--route-fallback-duration) ease-out both; }
   [data-motion-driver="css"][data-motion-stage="enter"][data-motion-leading] .site-leading { overflow:clip; }
   [data-motion-driver="css"][data-motion-stage="enter"][data-motion-leading] .site-leading > .leading-art {
-    visibility:visible; animation:leading-out 380ms linear both;
+    visibility:visible; animation:leading-out var(--route-leading-out) linear both;
   }
   [data-motion-driver="css"][data-motion-stage="enter"][data-motion-leading] .site-leading > .leading-current {
-    animation:leading-in 440ms linear both;
+    animation:leading-in var(--route-leading-in) linear both;
   }
   [data-motion-driver="css"][data-motion-title="open"] [data-motion-selected] {
     transform-origin:left top; position:relative; z-index:1;
-    animation:title-from-source var(--title-duration) cubic-bezier(.28,.57,.20,1) var(--title-delay) both;
+    animation:title-from-source var(--title-duration) var(--route-title-ease) var(--title-delay) both;
   }
-  [data-group-order] { animation:group-arrive 410ms cubic-bezier(.2,.73,.21,1) calc(var(--entry-lead,0ms) + var(--entry-wait,0ms)) backwards; }
+  [data-group-order] { animation:group-arrive var(--route-entry-duration) var(--route-entry-ease) calc(var(--entry-lead,0ms) + var(--entry-wait,0ms)) backwards; }
 }
 @keyframes title-from-source {
   from { transform:translate(var(--title-x),var(--title-y)) scale(var(--title-scale)); }
   to { transform:none; }
 }
-@keyframes group-arrive { from { opacity:var(--entry-start-opacity,.12); translate:0 38px; } to { opacity:1; translate:0; } }
+@keyframes group-arrive { from { opacity:var(--entry-start-opacity,var(--route-entry-opacity)); translate:0 var(--route-entry-travel); } to { opacity:1; translate:0; } }
 
 @media (scripting:none) and (prefers-reduced-motion:no-preference) {
-  [data-enter-group] { animation:group-arrive 360ms ease-out backwards; }
-  [data-enter-group]:nth-child(2) { animation-delay:60ms; }
-  [data-enter-group]:nth-child(n + 3) { animation-delay:120ms; }
+  [data-enter-group] { animation:group-arrive var(--route-static-entry-duration) ease-out backwards; }
+  [data-enter-group]:nth-child(2) { animation-delay:var(--route-entry-stagger); }
+  [data-enter-group]:nth-child(n + 3) { animation-delay:calc(2 * var(--route-entry-stagger)); }
   body:has(:target) [data-enter-group] { animation:none; }
 }
 @media (prefers-reduced-motion:reduce) {

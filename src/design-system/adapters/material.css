@@ -1,0 +1,25 @@
+:root {
+  /* Material Web 和 Angular 控件共用站点的颜色与焦点样式。 */
+  --md-sys-color-primary: var(--action-ink);
+  --md-sys-color-on-primary: var(--surface);
+  --md-sys-color-secondary: var(--action-ink);
+  --md-sys-color-primary-container: var(--pale);
+  --md-sys-color-on-primary-container: var(--action-ink);
+  --md-sys-color-surface: var(--surface);
+  --md-sys-color-on-surface: var(--ink);
+  --mat-sys-on-surface: var(--md-sys-color-on-surface);
+  --md-sys-color-outline: var(--muted);
+  --md-sys-color-secondary-container: color-mix(in srgb, var(--blue) 15%, var(--surface));
+  --md-sys-color-on-secondary-container: var(--action-hover-ink);
+  --md-sys-color-on-surface-variant: var(--muted);
+  --md-sys-color-surface-container: color-mix(in srgb, var(--blue) 5%, var(--surface));
+  --md-sys-color-shadow: var(--shadow-ink);
+  --md-ref-typeface-brand: var(--sans);
+  --md-ref-typeface-plain: var(--sans);
+  --md-sys-typescale-label-large-font: var(--sans);
+  --md-sys-shape-corner-medium: var(--radius-medium);
+  --md-sys-shape-corner-full: var(--radius-pill);
+  --md-focus-ring-color: var(--focus-color);
+  --md-focus-ring-width: var(--focus-inline-width);
+  --md-focus-ring-active-width: var(--focus-width);
+}

@@ -2,8 +2,12 @@ import {
   navigate, supportsViewTransitions, transitionEnabledOnThisPage,
   type Direction, type TransitionBeforeSwapEvent,
 } from 'astro:transitions/client';
+import { navigationFeedback } from '../config/behavior';
+import { media, motion as timing } from '../design-system/index.mjs';
+import { getRoute } from '../config/i18n';
+import { navigation } from '../config/site/navigation';
 import {
-  afterReadingSwap, beforeReadingSwap, initReading, isReadingReturning,
+  afterReadingSwap, beforeReadingSwap, getReadingSource, initReading, isReadingReturning,
   prepareReading, readingOriginSlug, returnToReadingOrigin,
 } from './reading-origin';
 
@@ -19,12 +23,10 @@ interface RouteMotion {
 }
 
 const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = matchMedia(media.reduceMotion);
 const nativeLinkAttributes = '[data-astro-reload],[download],[ping],[referrerpolicy],[attributionsrc],[rel~="noreferrer"]';
 const path = (url: URL) => url.pathname.replace(/\/+$/, '') || '/';
-const isIndex = (url: URL) => ['/', '/blog', '/archive'].includes(path(url));
-const slugPath = (slug: string) => '/blog/' + slug.split('/').map(encodeURIComponent).join('/');
-const tabs = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('.main-nav a[href]'));
+const tabs = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('.main-nav .nav-item[href]'));
 
 function signal(name: string, detail?: unknown) {
   document.dispatchEvent(new CustomEvent('blue:route-' + name, { detail }));
@@ -35,14 +37,14 @@ function samePage(from: URL, to: URL) {
 }
 
 function sectionIndex(url: URL) {
-  const target = path(url).startsWith('/blog/') ? '/blog' : path(url);
-  return tabs().findIndex(tab => path(new URL(tab.href)) === target);
+  const { section } = getRoute(url.pathname);
+  return navigation.findIndex(item => item.key === section);
 }
 
 function headerFullyVisible() {
   const header = document.querySelector('.site-header:not([data-scroll-hidden])');
   const rect = header?.getBoundingClientRect();
-  return !!rect && rect.height > 0 && rect.top >= -0.5 && rect.top < innerHeight;
+  return !!rect && rect.height > 0 && rect.top >= -navigationFeedback.fullyVisibleTolerancePx && rect.top < innerHeight;
 }
 
 function routeMotion(from: URL, to: URL, incoming: Document, hint?: Direction): RouteMotion | undefined {
@@ -51,7 +53,7 @@ function routeMotion(from: URL, to: URL, incoming: Document, hint?: Direction): 
   const willRead = !!incoming.querySelector('.site-leading[data-leading="back"]');
   let kind: RouteMotion['kind'] = 'section';
   let direction = hint || (sectionIndex(to) < sectionIndex(from) ? 'back' : 'forward');
-  if ((isIndex(from) && willRead) || (wasReading && isIndex(to))) {
+  if ((getReadingSource(from) && willRead) || (wasReading && getReadingSource(to))) {
     kind = 'article';
     direction = willRead ? 'forward' : 'back';
   } else if (wasReading && willRead) {
@@ -75,8 +77,10 @@ function measureTitle(node?: HTMLElement) {
 function selectedTitle(info: RouteMotion, stage: 'leave' | 'enter') {
   if (info.kind !== 'article') return;
   const articleURL = info.willRead ? info.to : info.from;
+  const { slug } = getRoute(articleURL.pathname);
+  if (!slug) return;
   const node = Array.from(document.querySelectorAll<HTMLElement>('[data-article-slug]'))
-    .find(el => slugPath(el.dataset.articleSlug!) === path(articleURL));
+    .find(el => el.dataset.articleSlug === slug);
   if (!node) return;
   const restored = document.querySelector<HTMLElement>('[data-reading-return] [data-article-slug]');
   if (restored && restored.dataset.articleSlug !== node.dataset.articleSlug) return;
@@ -106,18 +110,23 @@ function enterGroups(title?: HTMLElement, lead = 0) {
   clearGroups();
   if (reduced.matches || location.hash || isReadingReturning()) return;
   const openingTitle = root.dataset.motionTitle === 'open';
-  if (openingTitle) lead = 185;
+  if (openingTitle) {
+    lead = Math.max(0, timing.routeTitleOpenDelay + timing.routeTitleOpenDuration - navigationFeedback.titleEntryOverlapMs);
+  }
   for (const node of document.querySelectorAll<HTMLElement>('#main [data-enter-group]')) {
+    if (groups.length >= navigationFeedback.maxEntryGroups) break;
     const rect = node.getBoundingClientRect();
     if (node.contains(title ?? null) || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight) continue;
-    node.style.setProperty('--entry-wait', `${groups.length * 60}ms`);
+    node.style.setProperty('--entry-wait', `${groups.length * timing.routeEntryStagger}ms`);
     node.style.setProperty('--entry-lead', `${lead}ms`);
     if (openingTitle) node.style.setProperty('--entry-start-opacity', '0');
     node.dataset.groupOrder = String(groups.length);
     groups.push(node);
-    if (groups.length === 4) break;
   }
-  if (groups.length) groupTimer = window.setTimeout(clearGroups, lead + 650);
+  if (groups.length) {
+    const lastDelay = (groups.length - 1) * timing.routeEntryStagger;
+    groupTimer = window.setTimeout(clearGroups, lead + lastDelay + timing.routeEntryDuration + navigationFeedback.cleanupBufferMs);
+  }
 }
 
 function clearScene() {
@@ -166,12 +175,18 @@ function setScene(info: RouteMotion, stage: 'leave' | 'enter', mode: 'native' | 
     }
     node.dataset.motionSelected = '';
   }
-  if (stage === 'enter') enterGroups(currentTitle, mode === 'native' ? 90 : 0);
+  if (stage === 'enter') enterGroups(currentTitle, mode === 'native' ? timing.routePlaneDelay : 0);
 }
 
 function cssArrival(info: RouteMotion) {
   setScene(info, 'enter', 'css');
-  finishTimer = window.setTimeout(clearScene, 620);
+  const duration = Math.max(
+    timing.routeFallbackDuration,
+    timing.routeLeadingOut,
+    timing.routeLeadingIn,
+    timing.routeTitleOpenDelay + timing.routeTitleOpenDuration,
+  );
+  finishTimer = window.setTimeout(clearScene, duration + navigationFeedback.fallbackCleanupBufferMs);
 }
 
 function rippleWait(link: HTMLElement) {
@@ -181,7 +196,9 @@ function rippleWait(link: HTMLElement) {
     ? solid.getAnimations().find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'transform')
     : tree?.getAnimations().find(({ effect }) => effect instanceof KeyframeEffect &&
         effect.pseudoElement === '::after' && effect.getKeyframes().some(frame => frame.transform));
-  return animation && animation.playState !== 'finished' ? Math.max(0, 105 - Number(animation.currentTime || 0)) : 0;
+  return animation && animation.playState !== 'finished'
+    ? Math.max(0, navigationFeedback.minRipplePlaybackMs - Number(animation.currentTime || 0))
+    : 0;
 }
 
 function waitForPress(link: HTMLElement, abort: AbortSignal) {

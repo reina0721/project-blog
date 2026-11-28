@@ -1,4 +1,7 @@
 import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+import { reading } from '../config/behavior';
+import { motion } from '../design-system/index.mjs';
+import { getMessages, getRoute } from '../config/i18n';
 import { headerIsHidden, restoreHeaderVisibility } from './header-scroll';
 
 type Route = Pick<TransitionBeforeSwapEvent, 'from' | 'to' | 'navigationType'>;
@@ -47,19 +50,21 @@ interface Restoration {
   timer?: number;
 }
 
-const stateKey = 'blueNotesReading';
+const stateKey = reading.historyKey;
 let current: ReadingEntry | undefined;
 let leaving: ReadingEntry | undefined;
 let arrowReturn: { from: string; to: string; keyboard: boolean } | undefined;
 let restoring: Restoration | undefined;
 
-const path = (url: URL) => url.pathname.replace(/\/+$/, '') || '/';
 const routeURL = (href: string) => new URL(href, location.href);
 const resource = (url: URL) => url.origin + url.pathname + url.search;
-const source = (url: URL) => ['/', '/blog', '/archive'].includes(path(url));
-const article = (url: URL) => path(url).startsWith('/blog/');
-const slugPath = (slug: string) => '/blog/' + slug.split('/').map(encodeURIComponent).join('/');
 const browsingHistory = () => Reflect.get(window, 'navigation') as BrowserNavigation | undefined;
+
+export function getReadingSource(url: URL) {
+  const { section, slug } = getRoute(url.pathname);
+  if (slug) return undefined;
+  return reading.sources.find(source => source === section);
+}
 
 function newEntry(href: string, state?: Partial<ReadingEntry>): ReadingEntry {
   const id = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -98,9 +103,11 @@ function setBackLink(entry: ReadingEntry) {
   const back = document.querySelector<HTMLElement>('[data-reading-back]');
   if (!back || !entry.origin) return;
   const url = routeURL(entry.origin.href);
-  if (url.origin !== location.origin || !source(url)) return;
-  const label = path(url) === '/archive' ? '返回归档' : path(url) === '/' ? '返回最近文章' : '返回博客';
-  if (path(url) === '/') url.hash = 'recent';
+  if (url.origin !== location.origin) return;
+  const source = getReadingSource(url);
+  if (!source) return;
+  const label = getMessages(getRoute(location.pathname).locale).common.readingBack[source];
+  if (source === 'home') url.hash = reading.recentAnchor;
   back.setAttribute('href', url.pathname + url.search + url.hash);
   back.setAttribute('aria-label', label);
   back.title = label;
@@ -129,22 +136,29 @@ export function prepareReading(link: Element, url: URL, keyboard: boolean) {
   if (link.hasAttribute('data-reading-back') && entry.origin && resource(url) === resource(routeURL(entry.origin.href))) {
     return asDestination({ restore: { ...entry.origin.mark, keyboard: keyboard || entry.origin.mark.keyboard } });
   }
-  if (!article(url)) return;
+  const destination = getRoute(url.pathname);
+  if (!destination.slug) return;
   const slug = link.querySelector<HTMLElement>('[data-article-slug]')?.dataset.articleSlug;
-  if (source(here) && slug && slugPath(slug) === path(url)) {
+  if (getReadingSource(here) && slug === destination.slug) {
     const index = Number.isInteger(history.state?.index) ? history.state.index as number : undefined;
     const origin = {
       id: entry.id,
       href: here.href,
       index,
       key: index === undefined ? undefined : browsingHistory()?.currentEntry?.key,
-      mark: { slug, ...position(link, keyboard) },
+      mark: { slug: destination.slug, ...position(link, keyboard) },
     };
     return asDestination({ origin, depth: index === undefined ? undefined : 1 });
   }
-  if (article(here) && link.closest('.notes-adjacent')) {
+  const currentRoute = getRoute(here.pathname);
+  if (!currentRoute.slug) return;
+  if (link.closest('.notes-adjacent')) {
     saveEntry({ ...entry, chapter: { to: resource(url), ...position(link, keyboard) } });
     return asDestination({ origin: entry.origin, depth: nextDepth, parent: entry.id });
+  }
+  // The switcher links verified translations. Authors may publish them under different slugs.
+  if (currentRoute.locale !== destination.locale && link.getAttribute('hreflang') === destination.locale) {
+    return asDestination({ origin: entry.origin, depth: nextDepth });
   }
 }
 
@@ -198,7 +212,7 @@ function restore(session: Restoration) {
   const row = link.closest('li') || link;
   const sameSize = mark.width === innerWidth && mark.height === innerHeight;
   const y = sameSize ? mark.scroll : scrollY + row.getBoundingClientRect().top - mark.offset;
-  if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+  if (Math.abs(scrollY - y) > reading.scrollTolerancePx) scrollTo({ top: y, behavior: 'instant' });
   // A late layout update can make a previously clamped scroll position reachable.
   restoreHeaderVisibility(mark.headerHidden === true);
 }
@@ -221,7 +235,7 @@ function startRestoring(mark: SourceMark | ChapterMark, keyboard: boolean) {
     session.observer = new ResizeObserver(schedule);
     session.observer.observe(document.body);
   }
-  session.timer = window.setTimeout(stopRestoring, 850);
+  session.timer = window.setTimeout(stopRestoring, motion.readingReturnDuration);
 }
 
 export function beforeReadingSwap(event: Route) {
@@ -239,12 +253,12 @@ export function afterReadingSwap(event: Route) {
   if (entry.restore) {
     const { restore, ...state } = entry;
     saveEntry(state);
-    if (source(event.to)) startRestoring(restore, false);
+    if (getReadingSource(event.to)) startRestoring(restore, false);
   } else if (event.navigationType === 'traverse') {
-    if (source(event.to) && previous?.origin?.id === entry.id) {
+    if (getReadingSource(event.to) && previous?.origin?.id === entry.id) {
       const keyboard = arrow?.from === previous.id && arrow.to === entry.id && arrow.keyboard;
       startRestoring(previous.origin.mark, keyboard);
-    } else if (article(event.to) && previous?.parent === entry.id && entry.chapter) {
+    } else if (getRoute(event.to.pathname).slug && previous?.parent === entry.id && entry.chapter) {
       startRestoring(entry.chapter, false);
     }
   }

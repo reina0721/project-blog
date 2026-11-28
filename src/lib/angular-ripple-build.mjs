@@ -1,5 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { normalizePath } from 'vite';
+import { rolldown } from 'rolldown';
+import { transformAsync } from '@babel/core';
+import linker from '@angular/compiler-cli/linker/babel';
 
 const entry = normalizePath(fileURLToPath(new URL('./angular-ripple-engine.ts', import.meta.url)));
 
@@ -25,9 +28,6 @@ export function angularRipple() {
 }
 
 async function linkRenderer() {
-  const [{ rolldown }, { transformAsync }, { default: linker }] = await Promise.all([
-    import('rolldown'), import('@babel/core'), import('@angular/compiler-cli/linker/babel'),
-  ]);
   const bundle = await rolldown({
     input: entry,
     platform: 'browser',

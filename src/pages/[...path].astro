@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { defaultLocale, getRoute, localeEntries, localizedPostHref, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
+import { navigation } from '../config/site/navigation';
+import { getPosts, postTranslationKey, type Post } from '../lib/content';
+import About from '../views/About.astro';
+import Archive from '../views/Archive.astro';
+import Article from '../views/Article.astro';
+import Blog from '../views/Blog.astro';
+import Home from '../views/Home.astro';
+import Links from '../views/Links.astro';
+import Missing from '../views/Missing.astro';
+
+type Page = { type: Section | 'missing' } | {
+  type: 'article'; post: Post; newer?: Post; older?: Post; localeLinks: LocaleLink[];
+};
+type Props = { locale: Locale; page: Page };
+
+export const getStaticPaths = (async () => {
+  const lists = await Promise.all(localeEntries.map(async ([locale]) => ({ locale, posts: await getPosts(locale) })));
+  const equivalents = new Map<string, LocaleLink[]>();
+  for (const { locale, posts } of lists) {
+    for (const post of posts) {
+      const key = postTranslationKey(post, locale);
+      const links = equivalents.get(key) ?? [];
+      links.push({ locale, href: localizedPostHref(post.id, locale) });
+      equivalents.set(key, links);
+    }
+  }
+
+  const paths: { params: { path?: string }; props: Props }[] = [];
+  const seen = new Set(['/404/', '/404.html/']);
+  function add(href: string, props: Props) {
+    // Astro's static params use decoded path segments. Links retain their URL encoding.
+    const pathname = decodeURI(href);
+    const key = pathname.normalize().toLowerCase();
+    const parts = pathname.split('/').slice(1, -1);
+    if (seen.has(key) || parts[0] === 'diagrams' || getRoute(href).locale !== props.locale) {
+      throw new Error(`Conflicting localized route: ${href}`);
+    }
+    if (parts.some((part) => !part || part === '.' || part === '..')) {
+      throw new Error(`Invalid localized route: ${href}`);
+    }
+    seen.add(key);
+    paths.push({ params: { path: parts.join('/') || undefined }, props });
+  }
+
+  for (const { locale, posts } of lists) {
+    for (const { key, href } of navigation) {
+      if (!/^\/(?:[a-z0-9]+(?:[-_][a-z0-9]+)*\/)*$/u.test(href)) throw new Error(`Invalid section path: ${href}`);
+      add(sectionHref(key, locale), { locale, page: { type: key } });
+    }
+    if (locale !== defaultLocale) add(missingHref(locale), { locale, page: { type: 'missing' } });
+    posts.forEach((post, index) => {
+      const localeLinks = equivalents.get(postTranslationKey(post, locale))!;
+      add(localizedPostHref(post.id, locale), {
+        locale,
+        page: { type: 'article', post, newer: posts[index - 1], older: posts[index + 1], localeLinks },
+      });
+    });
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+const { locale, page } = Astro.props;
+const views = { home: Home, blog: Blog, archive: Archive, about: About, links: Links, missing: Missing };
+const View = page.type === 'article' ? undefined : views[page.type];
+---
+{page.type === 'article' && <Article locale={locale} {...page} />}
+{View && <View locale={locale} />}

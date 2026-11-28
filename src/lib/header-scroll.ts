@@ -1,3 +1,5 @@
+import { header as behavior } from '../config/behavior';
+
 const header = () => document.querySelector<HTMLElement>('.site-header');
 const root = document.documentElement;
 let extremum = scrollY;
@@ -21,7 +23,7 @@ export function restoreHeaderVisibility(hidden: boolean) {
   const bar = header();
   rebase();
   if (!bar) return;
-  const shouldHide = hidden && extremum >= Math.max(350, bar.offsetHeight);
+  const shouldHide = hidden && extremum >= Math.max(behavior.hideAfterPx, bar.offsetHeight);
   if (bar.hasAttribute('data-scroll-hidden') === shouldHide) return;
   bar.setAttribute('data-scroll-instant', '');
   bar.toggleAttribute('data-scroll-hidden', shouldHide);
@@ -40,7 +42,7 @@ function finishAnchorScroll() {
 function startAnchorScroll() {
   clearTimeout(anchorTimer);
   // A link already at its destination produces no scrollend event.
-  anchorTimer = window.setTimeout(finishAnchorScroll, 1200);
+  anchorTimer = window.setTimeout(finishAnchorScroll, behavior.anchorScrollTimeoutMs);
   rebase();
 }
 
@@ -53,7 +55,7 @@ function onScroll() {
     return;
   }
   const hidden = bar.hasAttribute('data-scroll-hidden');
-  const nearTop = y < Math.max(350, bar.offsetHeight);
+  const nearTop = y < Math.max(behavior.hideAfterPx, bar.offsetHeight);
   if (nearTop && hidden) bar.removeAttribute('data-scroll-hidden');
   if (anchorTimer !== undefined || bar.matches('[data-scroll-keyboard]:focus-within')) {
     extremum = y;
@@ -61,11 +63,11 @@ function onScroll() {
   }
   if (hidden && !nearTop) {
     extremum = Math.max(extremum, y);
-    if (extremum - y < 12) return;
+    if (extremum - y < behavior.revealTravelPx) return;
     bar.removeAttribute('data-scroll-hidden');
   } else {
     extremum = Math.min(extremum, y);
-    if (nearTop || y - extremum < 16) return;
+    if (nearTop || y - extremum < behavior.hideTravelPx) return;
     bar.setAttribute('data-scroll-hidden', '');
   }
   extremum = y;
@@ -82,7 +84,7 @@ const size = new ResizeObserver(([entry]) => {
   const bar = entry?.target;
   if (!(bar instanceof HTMLElement) || !bar.isConnected) return;
   bar.parentElement?.style.setProperty('--header-height', `${entry.borderBoxSize[0].blockSize}px`);
-  if (headerIsHidden() && scrollPosition() < Math.max(350, bar.offsetHeight)) restoreHeaderVisibility(false);
+  if (headerIsHidden() && scrollPosition() < Math.max(behavior.hideAfterPx, bar.offsetHeight)) restoreHeaderVisibility(false);
 });
 
 document.addEventListener('wheel', finishAnchorScroll, { passive: true });

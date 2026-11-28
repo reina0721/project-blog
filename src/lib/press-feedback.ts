@@ -1,3 +1,5 @@
+import { pressFeedback } from '../config/behavior';
+
 // Touch browsers can defer :active until release. Show contact on pointerdown,
 // while leaving scrolling, context menus and the anchor's navigation native.
 let pressed: HTMLElement | null = null;
@@ -31,7 +33,7 @@ document.addEventListener('pointermove', (event) => {
   if (!pressed || event.pointerId !== pointerId) return;
   if (event.pointerType === 'mouse') {
     if (!pressed.contains(event.target as Node)) clearPress();
-  } else if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) {
+  } else if (Math.hypot(event.clientX - startX, event.clientY - startY) > pressFeedback.touchSlopPx) {
     clearPress();
   }
 }, { passive: true });

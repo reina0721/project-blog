@@ -1,7 +1,8 @@
 ---
 import { glyphs, navigationGlyphs } from './icon-glyphs';
+import { iconSizes, iconStroke } from '../design-system/index.mjs';
 interface Props { name: string; size?: number; cue?: boolean; animated?: boolean; }
-const { name, size = 18, cue = false, animated = false } = Astro.props;
+const { name, size = iconSizes.default, cue = false, animated = false } = Astro.props;
 const navigationGlyph = animated ? navigationGlyphs[name] : undefined;
 const paths: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5 M5.5 9v11h5v-6h3v6h5V9',
@@ -23,11 +24,11 @@ const paths: Record<string, string> = {
 ---
 {navigationGlyph ? (
   <svg class="navigation-glyph" data-glyph={name} width={size} height={size} viewBox="0 0 24 24"
-    aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    aria-hidden="true" fill="none" stroke="currentColor" stroke-width={iconStroke.navigation} stroke-linecap="round" stroke-linejoin="round">
     <path class="glyph-anchor" d={navigationGlyph.anchor} />
     <path class="glyph-part" d={navigationGlyph.moving} />
     <path class="glyph-detail" d={navigationGlyph.detail} />
   </svg>
 ) : (
-  <svg data-action-cue={cue || undefined} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={glyphs[name] ? 'currentColor' : 'none'} stroke={glyphs[name] ? 'none' : 'currentColor'} stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={glyphs[name] ?? paths[name] ?? paths.link} /></svg>
+  <svg data-action-cue={cue || undefined} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={glyphs[name] ? 'currentColor' : 'none'} stroke={glyphs[name] ? 'none' : 'currentColor'} stroke-width={iconStroke.standard} stroke-linecap="round" stroke-linejoin="round"><path d={glyphs[name] ?? paths[name] ?? paths.link} /></svg>
 )}

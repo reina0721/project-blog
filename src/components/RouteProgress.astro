@@ -1,26 +1,33 @@
+---
+import { getMessages, type Locale } from '../config/i18n';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+---
 <div class="route-progress" id="route-progress" hidden role="status">
-  <span class="progress-label">正在打开页面</span>
+  <span class="progress-label">{getMessages(locale).common.routeProgress}</span>
   <md-linear-progress indeterminate aria-hidden="true"></md-linear-progress>
 </div>
 <style>
   .route-progress {
-    position:fixed; z-index:20; inset:0 0 auto; height:3px;
+    position:fixed; z-index:20; inset:0 0 auto; height:var(--route-progress-track-size);
     pointer-events:none; background:var(--pale);
-    --md-linear-progress-track-height:3px;
+    --md-linear-progress-track-height:var(--route-progress-track-size);
     --md-linear-progress-track-color:var(--pale);
-    --md-linear-progress-active-indicator-color:var(--blue);
+    --md-linear-progress-active-indicator-color:var(--strong-blue);
   }
   .route-progress[hidden] { display:none; }
   .progress-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   md-linear-progress {display:block; width:100%;}
-  md-linear-progress:not(:defined) {height:100%;width:32%;background:var(--blue);}
+  md-linear-progress:not(:defined) {height:100%;width:var(--route-progress-fallback-width);background:var(--strong-blue);}
   @media (prefers-reduced-motion:reduce) {
     md-linear-progress {display:none;}
-    .route-progress {background:var(--blue);}
+    .route-progress {background:var(--strong-blue);}
   }
 </style>
 <script>
   import '@material/web/progress/linear-progress.js';
+  import { navigationFeedback } from '../config/behavior';
 
   // Resolve the indicator on the current page after a slow request starts.
   let requestSignal: AbortSignal | undefined;
@@ -43,7 +50,7 @@
       if (event.defaultPrevented) return settle();
       visibleIndicator = document.getElementById('route-progress');
       if (visibleIndicator) visibleIndicator.hidden = false;
-    }, 240);
+    }, navigationFeedback.progressDelayMs);
 
     const load = event.loader;
     event.loader = async () => {

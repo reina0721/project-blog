@@ -1,26 +1,31 @@
 /* The hit area stays still. The selected text and the cue move inside it. */
 .action-link[data-direction] {
-  --cue-x: 5px;
+  --cue-x: var(--controls-forward-cue-x);
   --cue-y: 0px;
-  --label-x: 2px;
+  --label-x: var(--controls-forward-label-x);
 }
-.action-link[data-direction="back"] { --cue-x: -5px; --label-x: -2px; }
-.action-link[data-direction="external"] { --cue-x: 3px; --cue-y: -3px; --label-x: 1px; }
+.action-link[data-direction="back"] { --cue-x: var(--controls-back-cue-x); --label-x: var(--controls-back-label-x); }
+.action-link[data-direction="external"] { --cue-x: var(--controls-external-cue-x); --cue-y: var(--controls-external-cue-y); --label-x: var(--controls-external-label-x); }
 .action-link [data-action-label], .action-link [data-action-cue] {
   display: inline-block;
-  transition: translate 135ms cubic-bezier(.2,.76,.24,1), scale 135ms ease-out;
+  transition: translate var(--motion-state-duration) var(--motion-state-easing),
+    scale var(--motion-state-duration) var(--motion-state-easing),
+    var(--action-color-transition, color 0ms);
 }
 .action-link[data-direction]:is(:active,[data-pressed]) [data-action-label] {
-  translate: var(--label-x) 1px;
+  translate: var(--label-x) var(--controls-pressed-label-y);
 }
 .action-link[data-direction]:is(:active,[data-pressed]) [data-action-cue] {
-  translate: var(--cue-x) var(--cue-y); scale: .87;
+  translate: var(--cue-x) var(--cue-y); scale: var(--controls-action-pressed-scale);
 }
-.action-link:is(:active,[data-pressed]) :is([data-action-label],[data-action-cue]) { transition-duration: 65ms; }
+.action-link:is(:active,[data-pressed]) :is([data-action-label],[data-action-cue]) {
+  transition-duration: var(--motion-press-duration), var(--motion-press-duration), var(--motion-state-duration);
+  transition-timing-function: var(--motion-press-easing), var(--motion-press-easing), var(--motion-state-easing);
+}
 .action-link:is(:focus-visible,[data-focus-visible])[data-direction] [data-action-cue] { translate: var(--cue-x) var(--cue-y); }
 @media (hover: hover) {
   .action-link[data-direction]:hover:not(:active):not([data-pressed]) [data-action-cue] {
-    translate: calc(var(--cue-x) * .55) calc(var(--cue-y) * .55);
+    translate: calc(var(--cue-x) * var(--controls-hover-cue-ratio)) calc(var(--cue-y) * var(--controls-hover-cue-ratio));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -37,10 +42,10 @@ a.action-link[data-md-control] {
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 64px;
-  min-height: 40px;
-  padding: 10px var(--fallback-end, 24px) 10px var(--fallback-start, 24px);
+  gap: var(--controls-action-gap);
+  min-width: var(--controls-action-min-width);
+  min-height: var(--controls-action-min-height);
+  padding: var(--controls-button-padding-block) var(--fallback-end, var(--controls-button-padding-inline)) var(--controls-button-padding-block) var(--fallback-start, var(--controls-button-padding-inline));
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
@@ -55,65 +60,66 @@ a.action-link[data-md-control]::before {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: max(48px, 100%);
-  transform: translateY(-50%);
+  height: max(var(--touch-target), 100%);
+  transform: var(--controls-action-before-transform);
 }
 a.action-link[data-md-control="tonal"] {
   color: var(--md-sys-color-on-secondary-container);
   background: var(--md-sys-color-secondary-container);
 }
-a[data-md-control="tonal"]:has(> :is(svg,[data-md-icon]):first-child) { --fallback-start: 16px; }
-a[data-md-control="tonal"]:has(> :is(svg,[data-md-icon]):last-child) { --fallback-end: 16px; }
-a.action-link[data-md-control="text"] { --fallback-start: 12px; --fallback-end: 12px; }
-a[data-md-control="text"]:has(> :is(svg,[data-md-icon]):first-child) { --fallback-end: 16px; }
-a[data-md-control="text"]:has(> :is(svg,[data-md-icon]):last-child) { --fallback-start: 16px; }
-a.action-link[data-md-control="text"]:active {
-  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+a[data-md-control="tonal"]:has(> :is(svg,[data-md-icon]):first-child) { --fallback-start: var(--controls-md-control-tonal-fallback-start); }
+a[data-md-control="tonal"]:has(> :is(svg,[data-md-icon]):last-child) { --fallback-end: var(--controls-md-control-tonal-fallback-end); }
+a.action-link[data-md-control="text"] { --fallback-start: var(--controls-action-text-fallback-start); --fallback-end: var(--controls-action-text-fallback-end); }
+a[data-md-control="text"]:has(> :is(svg,[data-md-icon]):first-child) { --fallback-end: var(--controls-md-control-text-fallback-end); }
+a[data-md-control="text"]:has(> :is(svg,[data-md-icon]):last-child) { --fallback-start: var(--controls-md-control-text-fallback-start); }
+a.action-link[data-md-control="text"]:is(:active,[data-pressed]) {
+  background: var(--state-press-fill);
 }
+a.action-link[data-md-control="text"]:focus-visible:not(:active,[data-pressed]) { background: var(--state-hover-fill); }
 @media (hover: hover) {
-  a.action-link[data-md-control="text"]:hover:not(:active) {
-    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  a.action-link[data-md-control="text"]:hover:not(:active,[data-pressed]) {
+    background: var(--state-hover-fill);
   }
 }
 a.action-link[data-md-control="icon"] {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+  width: var(--controls-action-icon-width);
+  height: var(--controls-action-icon-height);
+  min-width: var(--controls-action-icon-min-width);
   padding: 0;
   color: var(--md-sys-color-on-surface-variant);
 }
 a.action-link[data-md-control="icon"]::before {
   inset-inline: auto;
   left: 50%;
-  width: max(48px, 100%);
-  transform: translate(-50%, -50%);
+  width: max(var(--touch-target), 100%);
+  transform: var(--controls-action-before-icon-transform);
 }
-a.action-link[data-md-control] > svg { width: 18px; height: 18px; }
-a.action-link[data-md-control="icon"] > svg { width: 24px; height: 24px; }
+a.action-link[data-md-control] > svg { width: var(--icon-default); height: var(--icon-default); }
+a.action-link[data-md-control="icon"] > svg { width: var(--icon-control); height: var(--icon-control); }
 .action-link[data-md-control] > svg[fill="none"] { fill: none; }
-.social-control:is(:focus-visible,[data-focus-visible],[data-pressed]) > svg { color: var(--blue); }
+.social-control:is(:focus-visible,[data-focus-visible],[data-pressed]) > svg { color: var(--action-ink); }
 a.social-control:is(:focus-visible,:active,[data-pressed]) { background: var(--pale); }
 @media (hover: hover) {
-  .social-control:hover > svg { color: var(--blue); }
+  .social-control:hover > svg { color: var(--action-ink); }
   a.social-control:hover { background: var(--pale); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .social-control:hover:not(:active):not([data-pressed]) > svg { transform: translateY(-2px) scale(1.12); }
+  .social-control:hover:not(:active):not([data-pressed]) > svg { transform: var(--controls-social-engaged-transform); }
 }
 .nav-item[data-variant="nav"] > md-ripple {
-  inset: 0 1px;
+  inset: var(--controls-nav-item-inset);
   margin: auto;
-  block-size: 40px;
+  block-size: var(--controls-nav-item-block-size);
   border-radius: var(--md-sys-shape-corner-full);
   z-index: 1;
 }
 .navigation-glyph { overflow: visible; }
 .glyph-anchor, .glyph-part, .glyph-detail { stroke: currentColor; }
-.glyph-detail { opacity: .48; }
+.glyph-detail { opacity: var(--controls-glyph-detail-opacity); }
 .nav-item:is([aria-current="page"],[data-nav-pending],[data-pressed],:focus-visible) .glyph-detail { opacity: 1; }
-.nav-item:is([aria-current="page"],[data-nav-pending]) .glyph-part { fill: color-mix(in srgb, currentColor 15%, transparent); }
+.nav-item:is([aria-current="page"],[data-nav-pending]) .glyph-part { fill: var(--controls-nav-item-fill); }
 
-@media (max-width: 720px) {
+@media (--navigation) {
   .nav-item[data-variant="nav"] > md-ripple {
     /* The whole destination receives touch, including its label and edges.
        Paint over the active indicator and under the SVG and its label. */
@@ -123,31 +129,34 @@ a.social-control:is(:focus-visible,:active,[data-pressed]) { background: var(--p
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  a.action-link[data-md-control] { transition: background-color var(--motion-state-duration) var(--motion-state-easing); }
   .navigation-glyph .glyph-part, .navigation-glyph .glyph-detail {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 210ms cubic-bezier(.2,.8,.25,1), opacity 140ms, fill 160ms;
+    transition: transform var(--motion-state-duration) var(--motion-state-easing),
+      opacity var(--motion-state-duration) var(--motion-state-easing), fill var(--motion-state-duration) var(--motion-state-easing);
   }
-  [data-glyph="home"] { --glyph-selected: scaleX(.73); --glyph-down: scaleX(.42); }
+  [data-glyph="home"] { --glyph-selected: var(--controls-glyph-home-glyph-selected); --glyph-down: var(--controls-glyph-home-glyph-down); }
   [data-glyph="home"] .glyph-part { transform-origin: left center; }
-  [data-glyph="book"] { --glyph-selected: skewY(-7deg); --glyph-down: skewY(-13deg) scaleX(.84); }
+  [data-glyph="book"] { --glyph-selected: var(--controls-glyph-book-glyph-selected); --glyph-down: var(--controls-glyph-book-glyph-down); }
   [data-glyph="book"] .glyph-part { transform-origin: left center; }
-  [data-glyph="archive"] { --glyph-selected: translateY(-1.3px); --glyph-down: translateY(-3px) rotate(-7deg); }
+  [data-glyph="archive"] { --glyph-selected: var(--controls-glyph-archive-glyph-selected); --glyph-down: var(--controls-glyph-archive-glyph-down); }
   [data-glyph="archive"] .glyph-part { transform-origin: left bottom; }
-  [data-glyph="link"] { --glyph-selected: translate(-.65px,.65px); --glyph-down: translate(-2px,2px); }
-  [data-glyph="user"] { --glyph-selected: translateY(-.8px); --glyph-down: translateY(-1.8px) rotate(9deg); }
+  [data-glyph="link"] { --glyph-selected: var(--controls-glyph-link-glyph-selected); --glyph-down: var(--controls-glyph-link-glyph-down); }
+  [data-glyph="user"] { --glyph-selected: var(--controls-glyph-user-glyph-selected); --glyph-down: var(--controls-glyph-user-glyph-down); }
   .nav-item:is([aria-current="page"],[data-nav-pending],:focus-visible) .glyph-part { transform: var(--glyph-selected); }
-  .nav-item:is([data-pressed],:active) .glyph-part { transform: var(--glyph-down); transition-duration: 65ms; }
-  .nav-item:is([data-pressed],:active) [data-glyph="archive"] .glyph-detail { transform: translateY(1.7px); }
-  .nav-item:is([data-pressed],:active) [data-glyph="book"] .glyph-detail { transform: translateX(-1.2px); }
+  .nav-item:is([data-pressed],:active) .glyph-part { transform: var(--glyph-down); transition-duration: var(--motion-press-duration); }
+  .nav-item:is([data-pressed],:active) [data-glyph="archive"] .glyph-detail { transform: var(--controls-archive-glyph-detail-press); }
+  .nav-item:is([data-pressed],:active) [data-glyph="book"] .glyph-detail { transform: var(--controls-book-glyph-detail-press); }
   .social-control > svg, .nav-hit .navigation-glyph {
     transform-origin: center;
-    transition: transform 180ms cubic-bezier(.2,.8,.3,1);
+    transition: transform var(--motion-state-duration) var(--motion-state-easing),
+      color var(--motion-state-duration) var(--motion-state-easing);
   }
-  .social-control:is(:focus-visible,[data-focus-visible]) > svg { transform: translateY(-2px) scale(1.12); }
+  .social-control:is(:focus-visible,[data-focus-visible]) > svg { transform: var(--controls-social-engaged-transform); }
   .social-control:is([data-pressed],:active) > svg,
   .nav-item:is([data-pressed],:active) .nav-hit .navigation-glyph {
-    transform: scale(.83);
-    transition-duration: 65ms;
+    transform: var(--controls-icon-pressed-transform);
+    transition-duration: var(--motion-press-duration), var(--motion-state-duration);
   }
 }

@@ -1,0 +1,42 @@
+---
+import Shell from '../layouts/Shell.astro';
+import ActionLink from '../components/ActionLink.astro';
+import MaterialEntry from '../components/MaterialEntry.astro';
+import Icon from '../components/Icon.astro';
+import { iconSizes } from '../design-system/index.mjs';
+import { getMessages, localizedPostHref, sectionHref, type Locale } from '../config/i18n';
+import { formatDate, getPosts, titleTransition } from '../lib/content';
+import '../styles/pages.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const posts = await getPosts(locale);
+---
+
+<Shell locale={locale} title={messages.nav.blog} description={messages.blog.description} section="blog">
+  <div class="inner-page blog-page">
+    <header class="view-head" data-enter-group>
+      <div>
+        <p class="section-label"><span class="section-marker"><Icon name="arrow-right" size={iconSizes.sm} /></span> {messages.nav.blog}</p>
+        <div class="heading-line"><h1>{messages.blog.heading}</h1><span class="collection-count">{messages.blog.count(posts.length)}</span></div>
+      </div>
+      <ActionLink class="section-action" variant="text" direction="forward" href={sectionHref('archive', locale)}><span data-action-label>{messages.blog.browseArchive}</span><Icon name="arrow-right" size={iconSizes.arrow} cue /></ActionLink>
+    </header>
+    {posts.length === 0 && <p class="panel-empty" data-enter-group>{messages.blog.empty}</p>}
+    <ul class="post-list" aria-label={messages.blog.listLabel}>
+      {posts.map((post) => (
+        <li data-enter-group>
+          <MaterialEntry class="post-hit" elevated direction="forward" label={post.data.title} href={localizedPostHref(post.id, locale)}>
+            <h2 slot="headline" id={'title-' + post.id}><span data-action-label data-article-slug={post.id} style={{ viewTransitionName: titleTransition(post.id) }}><span data-entry-title>{post.data.title}</span></span></h2>
+            <Fragment slot="supporting">
+              {post.data.summary && <p class="post-summary">{post.data.summary}</p>}
+              <div class="item-meta"><time datetime={post.data.date}>{formatDate(post.data.date, locale)}</time><span>{post.data.category ?? messages.article.defaultCategory}</span>{post.data.sample && <span>{messages.blog.sample}</span>}</div>
+            </Fragment>
+            <span slot="end" class="hit-arrow" aria-hidden="true"><Icon name="arrow-right" size={iconSizes.entry} cue /></span>
+          </MaterialEntry>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Shell>

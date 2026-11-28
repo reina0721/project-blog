@@ -1,9 +1,13 @@
+import { pressFeedback } from '../config/behavior';
+import { media, motion } from '../design-system/index.mjs';
 import materialStyles from './angular-ripple.scss?inline';
 
 type StartWave = ReturnType<typeof import('./angular-ripple-engine').createInk>;
 
 const installations = new WeakMap<HTMLElement, Promise<void>>();
 const styled = new WeakSet<Document | ShadowRoot>();
+const reduced = matchMedia(media.reduceMotion);
+const still = { enterDuration: 0, exitDuration: 0 };
 let sheet: CSSStyleSheet | undefined;
 
 function installStyles(root: Document | ShadowRoot) {
@@ -46,10 +50,10 @@ function listen(trigger: HTMLElement, layer: HTMLElement, start: StartWave) {
       // Let a touch turn into scrolling without painting a tap or cancelling
       // the browser's gesture. A short tap is painted on release.
       window.addEventListener('pointermove', next => {
-        if (next.pointerId === pointerId && Math.hypot(next.clientX - x, next.clientY - y) > 10) cancel();
+        if (next.pointerId === pointerId && Math.hypot(next.clientX - x, next.clientY - y) > pressFeedback.touchSlopPx) cancel();
       }, options);
       document.addEventListener('scroll', cancel, options);
-      pending = window.setTimeout(show, 80);
+      pending = window.setTimeout(show, pressFeedback.touchHoldDelayMs);
     } else {
       trigger.addEventListener('pointerleave', next => { if (next.pointerId === pointerId) cancel(); }, { signal: events.signal });
       show();
@@ -75,7 +79,7 @@ export function attachSolidRipple(layer: HTMLElement, trigger: HTMLElement): Pro
     if (!(root instanceof Document || root instanceof ShadowRoot)) throw new Error('Attach the ripple layer first.');
     installStyles(root);
     layer.classList.add('mat-ripple');
-    listen(trigger, layer, createInk(layer));
+    listen(trigger, layer, createInk(layer, () => reduced.matches ? still : motion.solidRipple));
   }).catch(error => {
     installations.delete(layer);
     throw error;

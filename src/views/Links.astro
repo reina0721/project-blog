@@ -1,0 +1,49 @@
+---
+import Shell from '../layouts/Shell.astro';
+import MaterialEntry from '../components/MaterialEntry.astro';
+import Icon from '../components/Icon.astro';
+import { avatarSizes, iconSizes } from '../design-system/index.mjs';
+import { getMessages, localizedValue, type Locale } from '../config/i18n';
+import { designReferences, friends, site } from '../config/site';
+import '../styles/pages.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const groups = [
+  { title: messages.links.friends, entries: friends },
+  ...(site.sample ? [{ title: messages.links.references, entries: designReferences }] : []),
+];
+---
+
+<Shell locale={locale} title={messages.nav.links} description={messages.links.description} section="links">
+  <div class="inner-page directory-page">
+    <header class="view-head" data-enter-group>
+      <div>
+        <p class="section-label"><span class="section-marker"><Icon name="arrow-up-right" size={iconSizes.sm} /></span> {messages.nav.links}</p>
+        <h1>{messages.links.heading}</h1>
+      </div>
+    </header>
+    <div class="directory-groups">
+      {groups.map((group) => (
+        <section class="directory-group" data-enter-group>
+          <div class="panel-heading"><h2>{group.title}</h2><span>{messages.links.count(group.entries.length)}</span></div>
+          {group.entries.length === 0 && <p class="panel-empty">{messages.links.empty}</p>}
+          <ul class="friend-grid" style={{ '--site-count': group.entries.length }}>
+            {group.entries.map((friend) => (
+              <li>
+                <MaterialEntry class="friend-hit" label={friend.name} href={friend.url} rel="external" direction="external">
+                  <span slot="start" class="friend-avatar" aria-hidden="true">
+                    {friend.avatar ? <img src={friend.avatar} alt="" loading="lazy" width={avatarSizes.directory} height={avatarSizes.directory} /> : Array.from(friend.name)[0]}
+                  </span>
+                  <span slot="headline" class="friend-name"><span data-action-label>{friend.name}</span> <span class="friend-direction"><Icon name="arrow-up-right" size={iconSizes.xs} cue /></span></span>
+                  {friend.description && <span slot="supporting" class="friend-description">{localizedValue(friend.description, locale)}</span>}
+                </MaterialEntry>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>

@@ -1,0 +1,66 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon.astro';
+import ActionLink from '../components/ActionLink.astro';
+import MaterialEntry from '../components/MaterialEntry.astro';
+import ProfileSocials from '../components/ProfileSocials.astro';
+import { profileAvatar, site } from '../config/site';
+import { getMessages, localizedPostHref, sectionHref, type Locale } from '../config/i18n';
+import { avatarSizes, iconSizes } from '../design-system/index.mjs';
+import { reading } from '../config/behavior';
+import { formatDate, getPosts } from '../lib/content';
+import '../styles/home.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const [latest] = await getPosts(locale);
+---
+<Shell locale={locale} section="home">
+  <Fragment slot="head">{profileAvatar && <link rel="preload" as="image" href={profileAvatar} fetchpriority="high" />}</Fragment>
+  <section class="identity-stage" aria-labelledby="owner-name">
+    <div class="stage-field" aria-hidden="true"></div>
+    <div class="identity-lockup">
+      <ActionLink class="portrait-link" variant="plain" href={sectionHref('about', locale)} aria-label={messages.home.knowOwner(site.name)}>
+        <span class="portrait-pulse" aria-hidden="true"></span>
+        <span class="portrait-crop">{profileAvatar ? <img src={profileAvatar} alt="" width={avatarSizes.portrait} height={avatarSizes.portrait} fetchpriority="high"/> : <span>{Array.from(site.name)[0]}</span>}</span>
+        <svg class="portrait-orbit" viewBox="0 0 240 240" aria-hidden="true" fill="none">
+          <g class="orbit-trace" stroke="currentColor" stroke-linecap="round">
+            <path class="orbit-arc" pathLength="1" d="M35 49C9 77 2 116 13 150S46 209 84 222" />
+            <path class="orbit-tip" d="M38 45l6-6" />
+          </g>
+          <g class="orbit-spark" fill="currentColor"><path d="m201 30 2.9 6.2 6.6 2.2-6.3 2.8-2.5 6.5-2.5-6.4-6.5-2.4 6.3-2.8z"/></g>
+          <g class="orbit-streaks" fill="currentColor">
+            <path d="m194 194 35-18-3 6-35 18z"/><path d="m199 201 15-7-2.2 4.5-15 7z"/>
+          </g>
+        </svg>
+      </ActionLink>
+      <div class="identity-copy">
+        <h1 class="identity-title" id="owner-name">
+          <span class="identity-roman" lang={site.romanNameLanguage}>{site.romanName}</span>
+          <span class="identity-name" lang={site.nameLanguage}>{site.name}</span>
+        </h1>
+        <p class="motto">{messages.site.motto}</p>
+        <div class="identity-actions">
+          <ProfileSocials locale={locale} />
+          <span class="door-entry"><ActionLink class="blog-door" variant="tonal" direction="forward" href={sectionHref('blog', locale)}><span data-action-label>{messages.home.visitBlog}</span><Icon name="arrow" size={iconSizes.action} cue /></ActionLink></span>
+        </div>
+      </div>
+    </div>
+    {latest && <div class="stage-scroll">
+      <ActionLink variant="text" href={`#${reading.recentAnchor}`} aria-label={messages.home.scrollToRecent}>
+        <span class="scroll-label"><span>{messages.home.scrollLabel}</span><i aria-hidden="true"></i></span>
+      </ActionLink>
+    </div>}
+  </section>
+  {latest && <section class="recent-area" id={reading.recentAnchor} aria-labelledby="recent-title">
+    <div class="recent-content">
+      <div class="recent-heading"><span class="heading-key" aria-hidden="true"><Icon name="book" size={iconSizes.entry}/></span><h2 id="recent-title">{messages.home.recent}</h2></div>
+      <MaterialEntry class="recent-story" elevated label={latest.data.title} direction="forward" href={localizedPostHref(latest.id, locale)}>
+        <div slot="headline"><time datetime={latest.data.date}>{formatDate(latest.data.date, locale)}</time><h3><span data-action-label data-article-slug={latest.id}><span data-entry-title>{latest.data.title}</span></span></h3></div>
+        {latest.data.summary && <p slot="supporting">{latest.data.summary}</p>}
+        <span class="story-go" slot="end"><Icon name="arrow" size={iconSizes.entryLarge} cue /></span>
+      </MaterialEntry>
+    </div>
+  </section>}
+</Shell>

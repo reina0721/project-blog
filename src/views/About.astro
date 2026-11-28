@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Shell from '../layouts/Shell.astro';
+import ProfileSocials from '../components/ProfileSocials.astro';
+import Icon from '../components/Icon.astro';
+import { avatarSizes, iconSizes } from '../design-system/index.mjs';
+import { getMessages, type Locale } from '../config/i18n';
+import { profileAvatar, profileSocials, site } from '../config/site';
+import { getContentPage } from '../lib/content';
+import '../styles/pages.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const entry = await getContentPage(locale, 'about');
+if (!entry) throw new Error(`Missing about.md for ${locale}.`);
+const { Content } = await render(entry);
+---
+
+<Shell locale={locale} title={messages.nav.about} section="about">
+  <div class="inner-page about-page">
+    <header class="view-head" data-enter-group>
+      <div>
+        <p class="section-label"><span class="section-marker"><Icon name="user" size={iconSizes.sm} /></span> {messages.nav.about}</p>
+        <h1>{messages.about.heading}</h1>
+      </div>
+    </header>
+    <div class="profile-id" data-enter-group>
+      {profileAvatar ? <img class="profile-avatar" src={profileAvatar} alt="" width={avatarSizes.profile} height={avatarSizes.profile} /> : <span class="profile-avatar avatar-letter" aria-hidden="true">{Array.from(site.name)[0]}</span>}
+      <div class="profile-copy">
+        <div class="profile-name"><h2 lang={site.nameLanguage}>{site.name}</h2>{site.romanName && <span lang={site.romanNameLanguage}>{site.romanName}</span>}</div>
+        <p class="profile-motto">{messages.site.motto}</p>
+        {site.sample && <small>{messages.about.identity}</small>}
+      </div>
+    </div>
+    <div class="profile-details">
+      {profileSocials.length > 0 && <section class="profile-block" data-enter-group>
+        <div class="panel-heading"><h2>{messages.common.socialAccounts}</h2></div>
+        <ProfileSocials locale={locale} />
+      </section>}
+      <section class="profile-block" data-enter-group>
+        <div class="panel-heading"><h2>{entry.data.title}</h2></div>
+        <div class="article-prose"><Content /></div>
+      </section>
+    </div>
+  </div>
+</Shell>

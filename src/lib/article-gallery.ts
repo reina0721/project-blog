@@ -1,13 +1,11 @@
 import type Viewer from 'viewerjs';
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const labels: Record<string, string> = {
-  'zoom-in': '放大', 'zoom-out': '缩小', 'one-to-one': '原始比例',
-  'rotate-left': '逆时针旋转', 'rotate-right': '顺时针旋转',
-  'flip-horizontal': '水平翻转', 'flip-vertical': '垂直翻转',
-  reset: '重置', play: '自动播放', fullscreen: '全屏', thumbs: '缩略图',
-  close: '关闭', prev: '上一张', next: '下一张',
-};
+import { gallery as settings } from '../config/behavior';
+import { iconSizes, iconStroke, media, motion } from '../design-system/index.mjs';
+import { getLocaleFromPath, getMessages } from '../config/i18n';
+
+const reducedMotion = window.matchMedia(media.reduceMotion);
+const galleryMessages = () => getMessages(getLocaleFromPath(location.pathname)).gallery;
 const extraIcons: Record<string, string> = {
   fullscreen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
   thumbs: 'M3 5h7v6H3z M14 5h7v6h-7z M3 15h7v5H3z M14 15h7v5h-7z',
@@ -41,12 +39,13 @@ function fullImageURL(image: HTMLImageElement) {
 // A linked image can render even when its host serves it as a generic binary.
 // Keep it in the document if the gallery chunk could not load.
 function showImagePreview(trigger: HTMLImageElement, signal: AbortSignal) {
+  const messages = galleryMessages();
   const dialog = document.createElement('dialog');
   dialog.className = 'article-image-preview';
-  dialog.setAttribute('aria-label', '原图预览');
+  dialog.setAttribute('aria-label', messages.preview);
   const close = document.createElement('button');
   close.type = 'button';
-  close.textContent = '关闭';
+  close.textContent = messages.close;
   close.addEventListener('click', () => dialog.close());
   const image = new Image();
   image.alt = trigger.alt;
@@ -79,14 +78,15 @@ function thumbnailTransition(image: HTMLImageElement, thumbnail: HTMLImageElemen
   const y = matrix.f + target.top - rect.top + (target.height - rect.height) / 2;
   const small = `translate(${x}px, ${y}px) scale(${target.width / image.offsetWidth}, ${target.height / image.offsetHeight})`;
   return image.animate([{ transform: small }, { transform }], {
-    duration: closing ? 180 : 240,
+    duration: closing ? motion.gallery.close : motion.gallery.open,
     direction: closing ? 'reverse' : 'normal',
-    easing: 'cubic-bezier(.22,.68,.16,1)',
+    easing: closing ? motion.gallery.easingClose : motion.gallery.easingOpen,
   });
 }
 
 function showGallery(ViewerClass: typeof Viewer, article: HTMLElement, images: HTMLImageElement[],
   trigger: HTMLImageElement, pageSignal: AbortSignal, onClose: () => void) {
+  const messages = galleryMessages();
   const multi = images.length > 1;
   const viewport = article.closest<HTMLElement>('.site-viewport');
   const wasInert = viewport?.inert ?? false;
@@ -121,7 +121,7 @@ function showGallery(ViewerClass: typeof Viewer, article: HTMLElement, images: H
       const control = overlay.querySelector<HTMLElement>('.viewer-toolbar :focus, .viewer-navigation :focus');
       viewer.next(true);
       control?.focus({ preventScroll: true });
-    }, 4000);
+    }, settings.autoplayMs);
     else { clearInterval(autoplay); autoplay = undefined; }
     setPressed('play', autoplay !== undefined);
   }
@@ -145,13 +145,13 @@ function showGallery(ViewerClass: typeof Viewer, article: HTMLElement, images: H
 
   const viewer = new ViewerClass(article, {
     className: multi ? 'article-gallery' : 'article-gallery gallery-single',
-    initialViewIndex: images.indexOf(trigger), initialCoverage: .96,
+    initialViewIndex: images.indexOf(trigger), initialCoverage: settings.initialCoverage,
     filter: image => images.includes(image),
     url: fullImageURL,
     inheritedAttributes: ['crossOrigin', 'decoding', 'referrerPolicy'],
     title: () => caption,
     navbar: multi, navigation: multi, button: false,
-    zoomOnWheel: true, slideOnWheel: false, rotateOnTouch: false, maxZoomRatio: 3,
+    zoomOnWheel: true, slideOnWheel: false, rotateOnTouch: false, maxZoomRatio: settings.maxZoomRatio,
     transition: reducedMotion.matches ? false : { show: false, hide: false, view: false },
     toolbar: {
       position: 'top', zoomIn: true, zoomOut: true, oneToOne: true,
@@ -166,18 +166,18 @@ function showGallery(ViewerClass: typeof Viewer, article: HTMLElement, images: H
       if (viewport) viewport.inert = true;
       document.documentElement.dataset.galleryOpen = '';
       overlay.removeAttribute('aria-labelledby');
-      overlay.setAttribute('aria-label', '文章图廊');
+      overlay.setAttribute('aria-label', messages.title);
       overlay.classList.add('gallery-opening');
       const toolbar = overlay.querySelector<HTMLElement>('.viewer-toolbar')!;
       toolbar.setAttribute('role', 'toolbar');
-      toolbar.setAttribute('aria-label', '图片工具');
-      for (const [name, label] of Object.entries(labels)) {
+      toolbar.setAttribute('aria-label', messages.toolbar);
+      for (const [name, label] of Object.entries(messages.controls)) {
         const control = overlay.querySelector<HTMLElement>(`.viewer-toolbar .viewer-${name}, .viewer-navigation .viewer-${name}`);
         if (!control) continue;
         control.setAttribute('aria-label', label);
         control.title = label;
         const path = extraIcons[name];
-        if (path) control.innerHTML = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+        if (path) control.innerHTML = `<svg aria-hidden="true" width="${iconSizes.gallery}" height="${iconSizes.gallery}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${iconStroke.gallery}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
       }
       if (multi) {
         const counter = document.createElement('span');
@@ -250,6 +250,7 @@ let page: AbortController | undefined;
 function installGallery() {
   const article = document.querySelector<HTMLElement>('.reading-page .article-prose');
   if (!article || page) return;
+  const messages = galleryMessages();
   const controller = new AbortController();
   page = controller;
   const { signal } = controller;
@@ -260,12 +261,13 @@ function installGallery() {
       const link = image.closest('a[href]');
       if (link) {
         link.setAttribute('aria-haspopup', 'dialog');
+        link.setAttribute('aria-label', image.alt ? messages.expand(image.alt) : messages.expandImage);
         continue;
       }
       image.tabIndex = 0;
       image.setAttribute('role', 'button');
       image.setAttribute('aria-haspopup', 'dialog');
-      image.setAttribute('aria-label', image.alt ? `放大查看，${image.alt}` : '放大查看图片');
+      image.setAttribute('aria-label', image.alt ? messages.expand(image.alt) : messages.expandImage);
     }
   }
   enhance();

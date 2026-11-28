@@ -1,0 +1,53 @@
+---
+import Shell from '../layouts/Shell.astro';
+import ActionLink from '../components/ActionLink.astro';
+import MaterialEntry from '../components/MaterialEntry.astro';
+import Icon from '../components/Icon.astro';
+import { iconSizes } from '../design-system/index.mjs';
+import { getMessages, localizedPostHref, sectionHref, type Locale } from '../config/i18n';
+import { formatDate, getPosts, titleTransition } from '../lib/content';
+import '../styles/pages.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const posts = await getPosts(locale);
+const years = new Map<string, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.slice(0, 4);
+  const entries = years.get(year) ?? [];
+  entries.push(post);
+  years.set(year, entries);
+}
+---
+
+<Shell locale={locale} title={messages.nav.archive} description={messages.archive.description} section="archive">
+  <div class="inner-page archive-page">
+    <header class="view-head" data-enter-group>
+      <div>
+        <p class="section-label"><span class="section-marker"><Icon name="archive" size={iconSizes.sm} /></span> {messages.nav.archive}</p>
+        <div class="heading-line"><h1>{messages.archive.heading}</h1><span class="collection-count">{messages.archive.count(years.size, posts.length)}</span></div>
+      </div>
+      <ActionLink class="section-action" variant="text" direction="back" href={sectionHref('blog', locale)}><Icon name="arrow-left" size={iconSizes.arrow} cue /><span data-action-label>{messages.archive.browseSummaries}</span></ActionLink>
+    </header>
+    <div class="year-index">
+      {years.size === 0 && <p class="panel-empty" data-enter-group>{messages.blog.empty}</p>}
+      {Array.from(years, ([year, entries]) => (
+        <section class="year-group" data-enter-group aria-labelledby={'year-' + year}>
+          <h2 id={'year-' + year}>{year}</h2>
+          <ul class="timeline-list" data-material-list aria-labelledby={'year-' + year}>
+            {entries.map((post) => (
+              <li>
+                <MaterialEntry href={localizedPostHref(post.id, locale)} class="archive-hit" label={post.data.title} direction="forward" data-archive-ripple>
+                  <time slot="start" datetime={post.data.date}>{formatDate(post.data.date, locale, 'short')}</time>
+                  <span slot="headline" class="archive-title" data-action-label data-article-slug={post.id} style={{ viewTransitionName: titleTransition(post.id) }}><span data-entry-title>{post.data.title}</span></span>
+                  <span slot="end" class="hit-arrow" aria-hidden="true"><Icon name="arrow-right" size={iconSizes.arrow} cue /></span>
+                </MaterialEntry>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shell>

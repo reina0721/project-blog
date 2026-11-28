@@ -1,0 +1,30 @@
+---
+import Shell from '../layouts/Shell.astro';
+import ActionLink from '../components/ActionLink.astro';
+import Icon from '../components/Icon.astro';
+import { iconSizes } from '../design-system/index.mjs';
+import { getMessages, sectionHref, type Locale } from '../config/i18n';
+import '../styles/pages.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { missing: messages } = getMessages(locale);
+---
+
+<Shell locale={locale} title={messages.title} description={messages.description} missing>
+  <div class="inner-page missing-page">
+    <header class="view-head" data-enter-group>
+      <div>
+        <p class="section-label"><span class="section-marker"><Icon name="arrow-right" size={iconSizes.sm} /></span> 404</p>
+        <h1>{messages.heading}</h1>
+      </div>
+    </header>
+    <div class="missing-panel" data-enter-group>
+      <p>{messages.description}</p>
+      <div class="missing-actions">
+        <ActionLink variant="tonal" class="section-action" href={sectionHref('home', locale)} direction="back"><Icon name="arrow-left" size={iconSizes.action} cue /><span data-action-label>{messages.home}</span></ActionLink>
+        <ActionLink variant="text" class="section-action" href={sectionHref('archive', locale)} direction="forward"><span data-action-label>{messages.archive}</span><Icon name="arrow-right" size={iconSizes.action} cue /></ActionLink>
+      </div>
+    </div>
+  </div>
+</Shell>

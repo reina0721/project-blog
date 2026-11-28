@@ -1,9 +1,11 @@
 import '@material/web/iconbutton/icon-button.js';
+import { drawerGesture } from '../config/behavior';
+import { drawer, media, motion } from '../design-system/index.mjs';
 import { connectControlRipple } from './control-ripple';
 
 const root = document.documentElement;
-const narrow = matchMedia('(max-width: 720px)');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia(media.navigation);
+const reduced = matchMedia(media.reduceMotion);
 let disposeDrawer: (() => void) | undefined;
 
 function installDrawer() {
@@ -98,7 +100,7 @@ function installDrawer() {
       paint(0);
       expanded(false);
       if (reduced.matches) reset(focusButton);
-      else closingTimer = window.setTimeout(() => reset(focusButton), 275);
+      else closingTimer = window.setTimeout(() => reset(focusButton), motion.drawerDuration + drawerGesture.cleanupBufferMs);
     }
   }
   toggle.addEventListener('click', event => { keyboardOpen = event.detail === 0; returnFocus = true; settle(true); }, listeners);
@@ -112,7 +114,7 @@ function installDrawer() {
   }, listeners);
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
-    const last = nav.querySelector<HTMLAnchorElement>('a:last-child');
+    const last = Array.from(nav.querySelectorAll<HTMLElement>('.action-link[href]:not([data-md-preparing])')).at(-1);
     const active = document.activeElement;
     if (event.shiftKey && (active === closeButton || active === panel || active === dialog)) {
       event.preventDefault();
@@ -126,14 +128,15 @@ function installDrawer() {
     if (event.target === panel && event.propertyName === 'transform' && progress === 0 && !gesture && dialog.open) reset(closingFocus);
   }, listeners);
 
-  // Leave the outer 24px to the browser/OS. Register a non-passive move
+  // Leave the outer edge to the browser/OS. Register a non-passive move
   // listener only while a potential horizontal pull is in progress.
   document.addEventListener('touchstart', event => {
     if (!narrow.matches || event.touches.length !== 1 || departing || root.hasAttribute('data-gallery-open')) { end(true); return; }
     const touch = event.touches[0];
-    if (!dialog.open && (touch.clientX < 24 || touch.clientX > 54)) return;
+    if (!dialog.open && (touch.clientX < drawerGesture.edgeStartPx || touch.clientX > drawerGesture.edgeEndPx)) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"], pre')) return;
-    gesture = { id:touch.identifier, x:touch.clientX, y:touch.clientY, width:dialog.open ? panel.offsetWidth : Math.min(innerWidth * .78, 332),
+    const width = dialog.open ? panel.offsetWidth : Math.min(innerWidth * drawer.viewportRatio, drawer.maxWidth);
+    gesture = { id:touch.identifier, x:touch.clientX, y:touch.clientY, width,
       open:dialog.open, dragging:false };
     document.addEventListener('touchmove', move, { ...listeners, passive: false });
   }, passiveListeners);
@@ -144,8 +147,8 @@ function installDrawer() {
     const x = touch.clientX - gesture.x;
     const y = touch.clientY - gesture.y;
     if (!gesture.dragging) {
-      if (Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) { end(true); return; }
-      if ((gesture.open ? -x : x) < 10 || Math.abs(x) < Math.abs(y) * 1.4) return;
+      if (Math.abs(y) > drawerGesture.dragSlopPx && Math.abs(y) > Math.abs(x)) { end(true); return; }
+      if ((gesture.open ? -x : x) < drawerGesture.dragSlopPx || Math.abs(x) < Math.abs(y) * drawerGesture.horizontalIntentRatio) return;
       if (!event.cancelable) { end(true); return; }
       gesture.dragging = true;
       returnFocus = false;
@@ -161,7 +164,7 @@ function installDrawer() {
     gesture = undefined;
     document.removeEventListener('touchmove', move);
     if (!previous?.dragging) return;
-    settle(cancelled ? previous.open : previous.open ? progress > .7 : progress >= .3);
+    settle(cancelled ? previous.open : previous.open ? progress > drawerGesture.keepOpenProgress : progress >= drawerGesture.openProgress);
   }
   document.addEventListener('touchend', () => end(false), passiveListeners);
   document.addEventListener('touchcancel', () => end(true), passiveListeners);

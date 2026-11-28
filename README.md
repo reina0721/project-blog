@@ -1,10 +1,10 @@
 # 蓝笺
 
-用 Astro 构建的中文个人站。首页介绍站主，博客按发布时间选文，归档按年份找文，友链以站点头像和名字浏览。文章、导航与外部链接可在关闭 JavaScript 时使用。
+用 Astro 构建的中英双语静态个人站。简体中文位于根路径，美式英文默认位于 `/us/`。首页介绍站主，博客按发布时间选文，归档按年份找文，友链以站点头像和名字浏览。文章、导航与外部链接可在关闭 JavaScript 时使用。
 
 ## 本地运行
 
-环境为 Node.js 24.19 与 pnpm 12.9.1。首次进入项目后运行 `pnpm install --frozen-lockfile`。
+使用 Node.js 24.x 和 pnpm 12.9.1。首次进入项目后运行 `pnpm install --frozen-lockfile`。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -16,15 +16,30 @@
 
 开发时打开 `pnpm dev` 终端打印的地址。Astro 和 Vite 会在保存样式、组件或 Markdown 后自动更新预览。`pnpm preview` 读取 `dist/`，改动源码后需要重新运行 `pnpm build` 才能看到变化。Astro 客户端路由在开发预览和部署后的站点都可用，点击站内链接会切换页面内容并更新地址栏，保留当前浏览器文档。文章地址也可直接打开或手动刷新。
 
-## 更换身份资料
+## 配置与语言
 
-修改 [站点配置](src/data/site.ts) 里的 `name`、`romanName`、`brand`、`motto`、`socials` 与 `avatar`。头像可放在 `public/images/` 并填写以 `/images/` 开头的地址。各账号填 `label`、`url`、`icon`，请使用自己的公开个人主页。图标库以图标名选择字形，未知平台使用通用链接图标。
+| 编辑项 | 位置 |
+| --- | --- |
+| 姓名、品牌、头像、社交账号、示例开关 | [站点身份](src/config/site/identity.ts) |
+| 栏目顺序、图标和路径 | [导航](src/config/site/navigation.ts) |
+| 好友、设计参考及其各语言简介 | [站点目录](src/config/site/directory.ts) |
+| 默认语言、内容目录、URL 前缀和语言名称 | [语言注册表](src/config/i18n/locales.mjs) |
+| 座右铭、导航文案、计数、无障碍名称 | [界面词典](src/config/i18n/messages/) |
+| 各语言的完整日期与归档短日期格式 | [日期格式](src/config/i18n/formats.ts) |
+| 主题色、字体、布局、断点、控件状态、动效与图表样式 | [设计配置](src/config/design.ts) |
+| 页头、抽屉手势、进度条、阅读返回、图廊参数 | [行为配置](src/config/behavior.ts) |
 
-当前「青屿」、座右铭、插画头像及三篇文章属于示例。真实资料齐备后把站点的 `sample` 设为 `false`，示例平台入口、参考站点和示例头像随之退出。关于页的正文直接编辑 [about.md](src/content/pages/about.md)。文章各自通过 frontmatter 的 `sample` 标识样稿，发布新站时可替换或移走示范文章。
+将头像放在 `public/images/`，在身份配置中填写 `/images/…`。社交账号支持各语言名称和通用名称。将 `identity.sample` 设为 `false` 后，站点使用自己设置的头像和账号。友链按站名、URL、头像及简介填写，缺少头像时显示站名首字。
+
+### 发布译稿
+
+默认语言在 `src/content/posts/` 和 `src/content/pages/` 下写作。英文译稿在 `src/content/us/posts/` 和 `src/content/us/pages/` 下使用相同相对文件名，例如两份 `idea/project-ai.md` 会在文章页互相链接。每种语言的最近文章、列表、归档、上一篇和下一篇均从该语言已发布的稿件中选取。关于页也按此规则编写，当前稿件为[中文](src/content/pages/about.md)和[英文](src/content/us/pages/about.md)。
+
+语言注册表将标准语言标签、`prefix` 和 `contentDirectory` 分开。例如保留英文的 `en-US` 和 `contentDirectory: 'us'`，仅将 `prefix` 改为 `'en'`，重新构建即可从 `/en/` 访问同一批英文 Markdown。默认语言的前缀和目录均为空字符串。新增语言时，在注册表中添加语言，补齐[词典映射](src/config/i18n/messages.mjs)与[日期格式](src/config/i18n/formats.ts)，再创建该语言的关于页和文章。栏目页和有译稿的文章提供静态语言链接，关闭 JavaScript 也能切换。构建时可设置 `SITE_URL` 为生产站点地址，以输出绝对 canonical 和 hreflang 链接。
 
 ## 发布一篇文章
 
-在 `src/content/posts/` 新建 Markdown。文件名作为稳定地址，例如 `evening-walk.md` 对应 `/blog/evening-walk/`。内容集合用同一批文章生成主页最近文章、博客列表、正文和按年归档；日期相同时使用文章 ID 确定顺序。
+在 `src/content/posts/` 新建 Markdown。文件名作为稳定地址，例如 `evening-walk.md` 对应 `/blog/evening-walk/`。内容集合用同一批文章生成主页最近文章、博客列表、正文和按年归档；日期相同时使用文章 ID 确定顺序。如果同一批编辑将一个旧 slug 交给另一篇文章，本地增量构建有可能报告旧缓存中的重复 ID。确认稿件地址唯一后，运行 `pnpm exec astro sync --force` 刷新内容索引再构建。
 
 ```markdown
 ---
@@ -39,13 +54,19 @@ summary: 这篇文章写了什么。
 
 文章里的图表用 `mermaid` 代码围栏编写。正文显示 SVG 缩略图，点击可进入图廊。可以用 `accTitle` 给图命名，作为缩略图的替代文本和图廊标题。
 
-首次编写或修改图表时，在本地运行 `pnpm exec playwright-core install chromium`。编辑图表时，`pnpm dev` 可以即时预览。发布前运行 `pnpm diagrams:generate`，将 `src/generated/mermaid/` 新增的 SVG 和元数据与 Markdown 一起提交。在支持 Playwright 的精简 Linux 环境，可通过 `pnpm exec playwright-core install --with-deps chromium` 同时安装系统依赖。
-
-编辑 [好友数据](src/data/friends.ts) 的 `friends` 数组即可增加友链。每项填写 `name`、`url`，可选 `avatar`、`description`。缺头像时使用站名首字。
+首次编写或修改图表时，在本地运行 `pnpm exec playwright-core install chromium`。编辑图表时，`pnpm dev` 可以即时预览。发布前运行 `pnpm diagrams:generate`，将 `src/generated/mermaid/` 新增的 SVG 和元数据与 Markdown 一起提交。此目录的 SVG 按内容哈希公开，保留已发布的文件可让旧图表直链继续使用。在支持 Playwright 的精简 Linux 环境，可通过 `pnpm exec playwright-core install --with-deps chromium` 同时安装系统依赖。
 
 ## 主题和交互
 
-从 `site.themeColor` 修改种子蓝。[全站样式](src/styles/global.css) 提供文字、表面和 Material 的颜色角色。按下控件时，水波样式取决于入口。
+在 [设计配置](src/config/design.ts) 中调整中英站共用的视觉参数。配置是带类型检查的 TypeScript 对象，字段采用英文，中文注释说明单位和影响范围。像素、毫秒及百分比都填写数字，例如 `720` 像素、`200` 毫秒或 `78` 表示 78%。颜色使用 `#fff`、`#365a70` 这样的十六进制值。
+
+站名、首页姓名和签名、「最近文章」栏目标头与归档年份直接使用 `global.brandColor`。栏目图标的底块也用这个主题色，块内图标由 `global.sectionIconColor` 控制，默认白色。文章卡片标题平时使用 `global.textColor`。
+
+首页最近文章、博客列表、归档和相邻文章共用标题样式。鼠标移到标题文字上时，标题过渡到主题原色，移出时恢复正文色。键盘聚焦整卡也会显示强调色。`article.titleHover.color` 默认为 `'theme'`，也可填十六进制颜色，或用 `'inherit'` 采用全站交互文字色。`article.titleHover.durationMs` 默认沿用全站过渡时长，填 `200` 即为 200 毫秒。
+
+[设计系统实现](src/design-system/) 读取这些配置，生成 CSS 变量和断点，并为 Material 控件、动效和 Mermaid 图表提供对应的样式。改动影响图表配色、背景或字体时，运行 `pnpm diagrams:generate` 重新生成 SVG 和元数据。
+
+按下控件时，水波样式取决于入口。
 
 | 按下的位置 | 水波 |
 | --- | --- |
@@ -53,12 +74,12 @@ summary: 这篇文章写了什么。
 | 首页最近文章、博客文章卡、友链、主导航和各页按钮 | 从触点扩出均匀填色的半透明圆，由 Angular Material 21.2.14 的 `RippleRenderer` 绘制。归档页首的「浏览文章摘要」也使用这种实心水波，宽屏时它位于右上角。 |
 
 - [按钮封装](src/components/ActionLink.astro) 在静态 HTML 中提供链接，加载后交给 `md-filled-tonal-button`、`md-text-button` 或 `md-icon-button` 的链接模式。图标单独响应悬停和按住。
-- [文章与友链封装](src/components/MaterialEntry.astro) 使用 `md-list-item type="link"`。博客和首页的每篇文章各有独立的 `md-elevated-card`，归档按年使用 `md-list`。文章入口的悬停层透明，友链保留组件自带的悬停反馈。
+- [文章与友链封装](src/components/MaterialEntry.astro) 使用 `md-list-item type="link"`。博客和首页的每篇文章各有独立的 `md-elevated-card`，归档按年使用 `md-list`。整卡可以点击。指针进入文章标题文字时标题平滑变色，移出后恢复；键盘聚焦时整卡显示焦点提示。友链保留组件自带的悬停反馈。
 - [主导航](src/components/SiteNav.astro) 从同一份配置生成五个栏目。桌面显示顶部导航。手机从左侧向右拖动，或点右上角菜单按钮，正文会向右让位，露出抽屉。点露出的页面、向左拖或按 Escape 都能收回。
 
-[首页样式](src/styles/home.css) 控制头像、网名和社区入口的出场间隔。内页用 `data-enter-group` 标出依次进入的标题、文章卡或年份组。[转场实现](src/lib/motion.ts) 和[动效样式](src/styles/motion.css) 负责旧页退场、标题交接与内容载入。正文行宽和卡片间距在[页面样式](src/styles/pages.css)调整。
+首页头像宽度、内页正文行宽与博客卡片间距均可通过[设计配置](src/config/design.ts)调整。内页用 `data-enter-group` 标出依次进入的标题、文章卡或年份组。[转场实现](src/lib/motion.ts) 和[动效样式](src/styles/motion.css)负责旧页退场、标题交接与内容载入。
 
-在首页顶部打开或刷新时，左上角的站名与 Logo 从第一帧起就可见。全宽页头在页面顶部保持显示。向下阅读达到 350 像素后可以收起页头，累计向上回滚 12 像素即可找回导航。用 Tab 进入页头时也会立即显示。[页头滚动行为](src/lib/header-scroll.ts)
+在首页顶部打开或刷新时，左上角的站名与 Logo 从第一帧起就可见。全宽页头在页面顶部保持显示。收起页头的阅读距离与重新显示时的回滚距离可在[行为配置](src/config/behavior.ts)中调整。用 Tab 进入页头时也会立即显示。[页头滚动行为](src/lib/header-scroll.ts)
 
 当出发页和到达页的页头都可见时，从首页、博客或归档点开文章，站标向上退出，返回箭头从下方进入。退出文章时，箭头向下退出，站标从上方归位。连读下一篇时箭头留在原位。从归档连续阅读多篇后，点箭头仍会回到最初选择的那一行，同时恢复当时的滚动位置和页头显隐状态。浏览器的后退键可以逐篇回看。直接打开分享链接时，箭头通往博客列表。[阅读来源与位置恢复](src/lib/reading-origin.ts)
 

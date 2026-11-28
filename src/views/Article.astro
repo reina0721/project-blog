@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Shell from '../layouts/Shell.astro';
+import MaterialEntry from '../components/MaterialEntry.astro';
+import Icon from '../components/Icon.astro';
+import { iconSizes } from '../design-system/index.mjs';
+import { getMessages, localizedPostHref, type Locale, type LocaleLink } from '../config/i18n';
+import { formatDate, titleTransition, type Post } from '../lib/content';
+import '../styles/pages.css';
+import '../styles/article-gallery.css';
+
+interface Props {
+  locale: Locale;
+  post: Post;
+  newer?: Post;
+  older?: Post;
+  localeLinks: LocaleLink[];
+}
+const { locale, post, newer, older, localeLinks } = Astro.props;
+const messages = getMessages(locale);
+const { Content } = await render(post);
+---
+
+<Shell locale={locale} localeLinks={localeLinks} title={post.data.title} description={post.data.summary} section="blog" reading>
+  <article class="inner-page reading-page notes-reading">
+    <header class="article-head">
+      <h1 data-enter-group data-article-slug={post.id} style={{ viewTransitionName: titleTransition(post.id) }}>{post.data.title}</h1>
+      <div class="item-meta article-meta" data-enter-group>
+        <span class="article-category"><Icon name="pen" size={iconSizes.sm} /> {post.data.category ?? messages.article.defaultCategory}</span>
+        <time datetime={post.data.date}>{formatDate(post.data.date, locale)}</time>
+        {post.data.sample && <span>{messages.article.sample}</span>}
+      </div>
+      {post.data.summary && <p class="article-deck" data-enter-group>{post.data.summary}</p>}
+    </header>
+    <div class="article-prose" data-enter-group><Content /></div>
+    {(older || newer) && <nav class="article-adjacent notes-adjacent" data-enter-group aria-label={messages.article.adjacent}>
+      {newer && <MaterialEntry class="adjacent-entry" href={localizedPostHref(newer.id, locale)} rel="prev" direction="back" label={messages.article.newerLabel(newer.data.title)}>
+        <span slot="start"><Icon name="arrow-left" size={iconSizes.sm} cue /></span>
+        <div slot="headline"><small>{messages.article.newer}</small><span data-action-label><span data-entry-title>{newer.data.title}</span></span></div>
+      </MaterialEntry>}
+      {older && <MaterialEntry class="adjacent-entry" href={localizedPostHref(older.id, locale)} rel="next" direction="forward" label={messages.article.olderLabel(older.data.title)}>
+        <div slot="headline"><small>{messages.article.older}</small><span data-action-label><span data-entry-title>{older.data.title}</span></span></div>
+        <span slot="end"><Icon name="arrow-right" size={iconSizes.sm} cue /></span>
+      </MaterialEntry>}
+    </nav>}
+  </article>
+</Shell>

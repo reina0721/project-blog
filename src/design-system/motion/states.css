@@ -1,0 +1,131 @@
+:root {
+  /* 站标交互状态 */
+  --brand-mark-focus: rotate(-9deg);
+  --brand-mark-press: translate(-1px,1px) rotate(-13deg) scale(.92);
+  --brand-mark-near-press: translate(-4px,2px) scaleX(.8);
+  --brand-mark-far-press: translate(-6px,3px) scaleX(.65);
+  --brand-mark-near-hover: translate(1.6px,-.8px);
+  --brand-mark-far-hover: translate(2.7px,-1.4px);
+
+  /* 页面、导航与文章标题的转场衔接 */
+  --route-ease: cubic-bezier(.2,.7,.24,1);
+  --route-pane-out: 12px;
+  --route-plane-duration: 210ms;
+  --route-retire-duration: 200ms;
+  --route-retire-ease: cubic-bezier(.35,.02,.6,1);
+  --route-retire-up: -34px;
+  --route-retire-opacity: .12;
+  --route-enter-opacity: .88;
+  --route-title-close-delay: 20ms;
+  --route-title-close-duration: 280ms;
+  --route-return-plane-delay: 55ms;
+  --route-return-retire-duration: 85ms;
+  --route-title-default-duration: 300ms;
+  --route-title-ease: cubic-bezier(.28,.57,.20,1);
+  --route-marker-duration: 250ms;
+  --route-leading-min: 36px;
+  --route-leading-height-ratio: .76;
+  --route-leading-out-travel-ratio: .42;
+  --route-leading-in-travel-ratio: .60;
+  --route-entry-ease: cubic-bezier(.2,.73,.21,1);
+  --route-entry-opacity: .12;
+  --route-entry-travel: 38px;
+  --route-static-entry-duration: 360ms;
+
+  /* 首页交互与依次入场的动画 */
+  --home-portrait-hover-duration: 450ms;
+  --home-portrait-hover-transform: scale(1.055);
+  --home-orbit-duration: 240ms;
+  --home-orbit-trace-hover-transform: rotate(18deg);
+  --home-orbit-spark-hover-transform: rotate(-9deg);
+  --home-orbit-streak-hover-transform: translate(4px,-2px);
+  --home-name-travel: clamp(100px,32vw,490px);
+  --home-social-duration: 390ms;
+  --home-social-delay: 665ms;
+  --home-social-stagger-limit: 6;
+  --home-social-stagger: 75ms;
+  --home-social-ease: cubic-bezier(.16,.82,.26,1);
+
+  /* 页头与主导航 */
+  --shell-skip-transform: translateY(-160%);
+  --shell-header-translate: 0 -100%;
+  --shell-brand-pressed-transform: translateX(-3px) scale(.9);
+  --shell-brand-trail-transform: skew(-25deg) rotate(-22deg);
+  --shell-nav-marker-transform: translateX(-50%) skewX(-18deg);
+  --shell-social-tip-transform: translate(-50%,-3px);
+  --shell-social-tip-visible-transform: translate(-50%,0);
+  --shell-nav-label-pressed-transform-desktop: translate(-2px,1px);
+
+  /* 首页的个人介绍与最近文章 */
+  --home-orbit-spark-transform-origin: 120px 120px;
+  --home-scroll-hint-position: translateX(-50%);
+  --home-scroll-hint-chevron-rotation: rotate(45deg);
+  --home-portrait-crop-intro-animation: portrait-arrives 680ms cubic-bezier(.18,.82,.25,1) backwards;
+  --home-portrait-pulse-intro-animation: portrait-pulse 950ms cubic-bezier(.22,.66,.2,1) both;
+  --home-orbit-arc-intro-animation: orbit-draw 720ms 120ms ease-out backwards;
+  --home-orbit-streaks-intro-animation: trails-arrive 430ms 300ms cubic-bezier(.2,.8,.25,1) backwards;
+  --home-portrait-stripes-intro-animation: trails-arrive 430ms 210ms ease-out backwards;
+  --home-identity-title-intro-animation: name-arrives 760ms 330ms cubic-bezier(.14,.82,.22,1) backwards;
+  --home-motto-intro-animation: name-arrives 700ms 485ms cubic-bezier(.14,.82,.22,1) backwards;
+  --home-motto-intro-travel: clamp(70px,14vw,230px);
+  --home-door-entry-intro-animation: social-arrives 410ms 790ms cubic-bezier(.16,.82,.26,1) backwards;
+  --home-stage-scroll-intro-animation: hint-arrives 440ms 920ms ease-out backwards;
+  --home-scroll-nudge-animation: scroll-nudge 1400ms 1400ms ease-in-out 3;
+  --home-portrait-crop-pressed-scale: .95;
+  --home-orbit-trace-pressed-transform: rotate(24deg);
+  --home-orbit-streaks-pressed-transform: translate(-5px,3px);
+  --home-portrait-arrives-0-transform: scale(.07);
+  --home-portrait-pulse-0-scale: .12;
+  --home-portrait-pulse-0-opacity: .55;
+  --home-portrait-pulse-45-opacity: .22;
+  --home-portrait-pulse-100-scale: 1.24;
+  --home-trails-arrive-from-translate: -7px 3px;
+  --home-social-arrives-from-translate: 0 19px;
+  --home-social-arrives-from-scale: .9;
+  --home-hint-arrives-from-translate: 0 -9px;
+  --home-scroll-nudge-50-translate: 0 3px;
+
+  /* 控件交互反馈 */
+  --controls-forward-cue-x: 5px;
+  --controls-forward-label-x: 2px;
+  --controls-back-cue-x: -5px;
+  --controls-back-label-x: -2px;
+  --controls-external-cue-x: 3px;
+  --controls-external-cue-y: -3px;
+  --controls-external-label-x: 1px;
+  --controls-action-pressed-scale: .87;
+  --controls-action-before-transform: translateY(-50%);
+  --controls-action-before-icon-transform: translate(-50%, -50%);
+  --controls-social-engaged-transform: translateY(-2px) scale(1.12);
+  --controls-glyph-home-glyph-selected: scaleX(.73);
+  --controls-glyph-home-glyph-down: scaleX(.42);
+  --controls-glyph-book-glyph-selected: skewY(-7deg);
+  --controls-glyph-book-glyph-down: skewY(-13deg) scaleX(.84);
+  --controls-glyph-archive-glyph-selected: translateY(-1.3px);
+  --controls-glyph-archive-glyph-down: translateY(-3px) rotate(-7deg);
+  --controls-glyph-link-glyph-selected: translate(-.65px,.65px);
+  --controls-glyph-link-glyph-down: translate(-2px,2px);
+  --controls-glyph-user-glyph-selected: translateY(-.8px);
+  --controls-glyph-user-glyph-down: translateY(-1.8px) rotate(9deg);
+  --controls-archive-glyph-detail-press: translateY(1.7px);
+  --controls-book-glyph-detail-press: translateX(-1.2px);
+  --controls-icon-pressed-transform: scale(.83);
+
+  /* 文章、归档、友链和关于页 */
+  --pages-friend-avatar-pressed-transform: scale(.93);
+
+  /* 文章图廊 */
+  --gallery-reduced-motion-duration: 0.01ms;
+  --gallery-library-icon-transform: scale(1.4);
+
+  /* 页面转场 */
+  --route-reading-return-after-translate: 0 -50%;
+  --route-leading-out-48-opacity: .90;
+  --route-leading-in-40-opacity: .52;
+  --route-leading-in-40-animation-timing-function: cubic-bezier(.15,.7,.28,1);
+
+  /* 控件与首页元素的位移 */
+  --controls-pressed-label-y: 1px;
+  --controls-hover-cue-ratio: .55;
+  --home-portrait-intro-overshoot: scale(1.05);
+}

@@ -3,12 +3,19 @@
 .entry-card {
   display: block;
   --md-elevated-card-container-color: var(--surface);
-  --md-elevated-card-container-shadow-color: #233355;
-  --md-elevated-card-container-shape: 16px;
+  --md-elevated-card-container-shadow-color: var(--shadow-ink);
+  --md-elevated-card-container-shape: var(--radius-entry);
   border-radius: var(--md-elevated-card-container-shape);
 }
-.entry-card:not(:defined) { background: var(--surface); box-shadow: 0 2px 6px #23335522; }
-@media (hover:hover) { .entry-card:hover { --md-elevated-card-container-elevation: 2; } }
+.entry-card:not(:defined) { background: var(--surface); box-shadow: var(--card-fallback-shadow); }
+.entry-card:has(.material-entry:is(:focus-visible,[data-focus-visible])) {
+  --md-elevated-card-container-elevation: var(--card-hover-elevation);
+}
+.entry-card:not(:defined):focus-within { box-shadow: var(--card-fallback-hover-shadow); }
+@media (hover:hover) {
+  .entry-card:hover { --md-elevated-card-container-elevation: var(--card-hover-elevation); }
+  .entry-card:not(:defined):hover { box-shadow: var(--card-fallback-hover-shadow); }
+}
 .material-entry {
   position: relative;
   isolation: isolate;
@@ -16,13 +23,13 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  gap: var(--entry-gap, 12px);
+  gap: var(--entry-gap, var(--entry-default-gap));
   --md-list-item-label-text-color: var(--ink);
   --md-list-item-label-text-font: var(--sans);
   --md-list-item-supporting-text-font: var(--sans);
   --md-list-item-supporting-text-color: var(--muted);
-  --md-list-item-one-line-container-height: 48px;
-  --md-list-item-two-line-container-height: 48px;
+  --md-list-item-one-line-container-height: var(--touch-target);
+  --md-list-item-two-line-container-height: var(--touch-target);
   --md-list-item-leading-space: var(--entry-x);
   --md-list-item-trailing-space: var(--entry-x);
   --md-list-item-top-space: var(--entry-y);
@@ -38,13 +45,12 @@ md-list-item.material-entry:focus-visible { outline: none; }
 .entry-heading, .entry-description { min-width: 0; }
 a.material-entry {
   padding: var(--entry-y) var(--entry-x);
-  min-height: 48px;
+  min-height: var(--touch-target);
   align-items: center;
   color: var(--ink);
   text-decoration: none;
 }
-a.material-entry:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-a.material-entry.friend-hit:active { background: var(--md-sys-color-surface-container); }
+a.material-entry:focus-visible { outline: var(--focus-inline-width) solid var(--focus-color); outline-offset: var(--focus-inline-offset); }
 /* Preserve the reading surface through hover, focus, and fallback presses.
    Enhanced entries still render the component's own pressed ripple. */
 a.material-entry:is(.post-hit,.archive-hit,.recent-story,.adjacent-entry):is(:hover,:focus-visible,:active,[data-pressed]) { background: transparent; }
@@ -73,3 +79,18 @@ a.material-entry:is(.post-hit,.archive-hit,.recent-story,.adjacent-entry):is(:ho
 .entry-heading { grid-area: heading; }
 .entry-description { grid-area: description; }
 .entry-trailing { grid-area: trailing; }
+
+/* Both static anchors and Material items expose the same title hit area. */
+.material-entry [data-entry-title] {
+  color: var(--ink);
+}
+.material-entry:is(:focus-visible,[data-focus-visible]) [data-entry-title] { color: var(--article-title-highlight); }
+@media (hover: hover) {
+  .material-entry [data-entry-title]:hover { color: var(--article-title-highlight); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-card { transition: box-shadow var(--motion-state-duration) var(--motion-state-easing); }
+  .material-entry [data-entry-title] {
+    transition: color var(--article-title-transition-duration) var(--motion-state-easing);
+  }
+}

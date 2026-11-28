@@ -13,14 +13,15 @@ const environment = createEnvironmentInjector([
 ], Injector.NULL as EnvironmentInjector);
 const zone = environment.get(NgZone);
 const platform = environment.get(Platform);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function createInk(layer: HTMLElement) {
+type RippleAnimation = { enterDuration: number; exitDuration: number };
+
+export function createInk(layer: HTMLElement, animation: () => RippleAnimation) {
   const renderer = new RippleRenderer({ rippleConfig: {}, rippleDisabled: false }, zone, layer, platform);
   return (x: number, y: number, held: boolean) => {
     const wave = renderer.fadeInRipple(x, y, {
       persistent: held,
-      animation: reduced.matches ? { enterDuration: 0, exitDuration: 0 } : undefined,
+      animation: animation(),
     });
     return (cancelled: boolean) => {
       if (!cancelled && wave.state === RippleState.FADING_IN) {

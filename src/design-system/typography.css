@@ -1,0 +1,105 @@
+:root {
+  /* 页头与主导航 */
+  --shell-brand-lockup-letter-spacing: -.055em;
+  --shell-nav-item-font-size: clamp(14px,.98vw,18px);
+  --shell-nav-item-font-weight: 650;
+
+  /* 首页的个人介绍与最近文章 */
+  --home-portrait-crop-font-size: 5rem;
+  --home-portrait-crop-font-weight: 800;
+  --home-identity-roman-letter-spacing: .42em;
+  --home-identity-name-letter-spacing: .015em;
+  --home-motto-letter-spacing: .035em;
+  --home-scroll-label-letter-spacing: .11em;
+  --home-recent-heading-font-size: clamp(22px,2.3vw,40px);
+  --home-recent-heading-font-weight: 850;
+  --home-recent-date-font-size: 13px;
+  --home-recent-title-font-size: clamp(19px,2vw,31px);
+  --home-recent-card-font-weight: 800;
+  --home-identity-roman-font-size-mobile: 13px;
+  --home-identity-roman-letter-spacing-mobile: .35em;
+  --home-identity-name-font-size-mobile: clamp(53px,14.7vw,89px);
+  --home-motto-font-size-mobile: clamp(15px,4.1vw,20px);
+  --home-recent-summary-font-size-mobile: 13px;
+  --home-identity-name-font-size-short: 14svh;
+
+  /* 文章、归档、友链和关于页 */
+  --pages-section-label-font-size: .82rem;
+  --pages-section-label-font-weight: 720;
+  --pages-section-label-line-height: 1.35;
+  --pages-page-header-font-weight: 760;
+  --pages-page-header-letter-spacing: -.055em;
+  --pages-page-header-line-height: 1.16;
+  --pages-page-header-font-size: clamp(2.08rem, 4.65vw, 3.4rem);
+  --pages-collection-count-font-size: .8rem;
+  --pages-panel-heading-font-size: 1.17rem;
+  --pages-panel-heading-line-height: 1.45;
+  --pages-panel-heading-letter-spacing: -.025em;
+  --pages-panel-empty-font-size: .94rem;
+  --pages-blog-card-font-size: clamp(1.23rem, 2.25vw, 1.68rem);
+  --pages-blog-card-font-weight: 740;
+  --pages-blog-card-letter-spacing: -.03em;
+  --pages-blog-card-line-height: 1.42;
+  --pages-post-summary-font-size: .96rem;
+  --pages-post-summary-line-height: 1.75;
+  --pages-year-group-font-size: clamp(1.55rem, 3vw, 2.05rem);
+  --pages-year-group-letter-spacing: -.05em;
+  --pages-archive-entry-font-size: .83rem;
+  --pages-archive-title-font-weight: 650;
+  --pages-friend-avatar-font-weight: 720;
+  --pages-friend-avatar-font-size: 1.31rem;
+  --pages-friend-name-font-size: 1.02rem;
+  --pages-friend-name-font-weight: 710;
+  --pages-friend-description-font-size: .85rem;
+  --pages-avatar-letter-font-size: 1.7rem;
+  --pages-avatar-letter-font-weight: 720;
+  --pages-profile-name-font-weight: 750;
+  --pages-profile-name-font-size: clamp(1.6rem,3.2vw,2.12rem);
+  --pages-profile-name-letter-spacing: -.045em;
+  --pages-profile-roman-font-weight: 620;
+  --pages-profile-roman-font-size: .92rem;
+  --pages-profile-motto-line-height: 1.75;
+  --pages-article-head-font-size: clamp(2.06rem,4.4vw,3.2rem);
+  --pages-article-head-line-height: 1.25;
+  --pages-article-deck-font-size: clamp(1rem,1.65vw,1.14rem);
+  --pages-prose-font-size: clamp(1rem, .95rem + .22vw, 1.125rem);
+  --pages-prose-line-height: 1.95;
+  --pages-prose-letter-spacing: -.03em;
+  --pages-prose-font-weight: 720;
+  --pages-prose-caption-font-size: .9em;
+  --pages-prose-code-block-font-size: .86em;
+  --pages-prose-inline-code-font-size: .89em;
+  --pages-entry-heading-font-weight: 630;
+  --pages-article-adjacent-font-weight: 450;
+  --pages-post-summary-font-size-compact: .91rem;
+  --pages-page-header-font-size-narrow: 1.95rem;
+
+  /* 导航抽屉 */
+  --drawer-brand-font-size-mobile: 22px;
+  --drawer-brand-font-weight-mobile: 760;
+
+  /* 页头文字 */
+  --shell-brand-lockup-font: 870 clamp(21px,1.7vw,32px)/1 var(--sans);
+  --shell-social-tip-font: 600 12px/1.4 var(--sans);
+
+  /* 首页站主姓名与座右铭 */
+  --home-identity-roman-font: 750 clamp(14px,1.35vw,25px)/1.4 var(--sans);
+  --home-identity-name-font: 900 clamp(76px,min(7.3vw,15svh),166px)/1.12 var(--sans);
+  --home-motto-font: 650 clamp(17px,1.52vw,32px)/1.65 var(--sans);
+  --home-scroll-label-font: 740 11px/1 var(--sans);
+
+  /* 导航抽屉文字 */
+  --drawer-item-font: 600 15px/1.35 var(--sans);
+
+  /* 图廊文字 */
+  --gallery-caption-font: 500 14px/1.4 var(--sans);
+  --gallery-counter-font-size: 13px;
+  --gallery-counter-font-weight: 600;
+
+  /* 通用行高 */
+  --text-leading-compact: 1.4;
+  --text-leading-heading: 1.5;
+  --text-leading-normal: 1.6;
+  --text-leading-relaxed: 1.7;
+  --text-leading-wide: 1.8;
+}

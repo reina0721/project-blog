@@ -5,41 +5,69 @@ import Icon from '../components/Icon.astro';
 import ActionLink from '../components/ActionLink.astro';
 import RouteProgress from '../components/RouteProgress.astro';
 import SiteNav from '../components/SiteNav.astro';
-import { site } from '../data/site';
+import { reading as readingSettings } from '../config/behavior';
+import { iconSizes, theme } from '../design-system/index.mjs';
+import { defaultLocale, getMessages, localeEntries, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
+import { site } from '../config/site';
 import '../styles/global.css';
 import '../styles/motion.css';
-interface Props { title?: string; description?: string; section?: 'home' | 'blog' | 'archive' | 'links' | 'about'; reading?: boolean; }
-const { title, description = site.motto, section, reading = false } = Astro.props;
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  section?: Section;
+  reading?: boolean;
+  missing?: boolean;
+  localeLinks?: LocaleLink[];
+}
+const { locale, title, section, reading = false, missing = false } = Astro.props;
+const messages = getMessages(locale);
+const description = Astro.props.description ?? messages.site.motto;
+const localeLinks = Astro.props.localeLinks ?? localeEntries.map(([language]) => ({
+  locale: language,
+  href: section ? sectionHref(section, language) : missingHref(language),
+}));
+const ownLink = localeLinks.find((link) => link.locale === locale);
+const defaultLink = localeLinks.find((link) => link.locale === defaultLocale);
+const siteUrl = missing ? undefined : Astro.site;
+const alternateLinks = localeLinks.filter((link) => link.locale !== locale);
 ---
 <!doctype html>
-<html lang="zh-CN" style={`--blue:${site.themeColor}`}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content={site.themeColor} /><meta name="description" content={description} />
+    <meta name="theme-color" content={theme.seed} /><meta name="description" content={description} />
     <title>{title ? `${title} · ${site.brand}` : `${site.name} · ${site.brand}`}</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={site.favicon} />
+    {missing && <meta name="robots" content="noindex" />}
+    {siteUrl && ownLink && <link rel="canonical" href={new URL(ownLink.href, siteUrl)} />}
+    {!missing && alternateLinks.length > 0 && localeLinks.map((link) => (
+      <link rel="alternate" hreflang={link.locale} href={siteUrl ? new URL(link.href, siteUrl) : link.href} />
+    ))}
+    {!missing && alternateLinks.length > 0 && defaultLink && <link rel="alternate" hreflang="x-default" href={siteUrl ? new URL(defaultLink.href, siteUrl) : defaultLink.href} />}
     <slot name="head" />
-    <script is:inline>
+    <script is:inline define:vars={{ readingHistoryKey: readingSettings.historyKey }}>
       // Reading history from older builds predates Astro's navigation index.
-      if (history.state?.blueNotesReading && !Number.isInteger(history.state.index)) {
+      if (history.state?.[readingHistoryKey] && !Number.isInteger(history.state.index)) {
         history.replaceState({ ...history.state, index: 0, scrollX, scrollY }, '');
       }
     </script>
     <ClientRouter fallback="swap" />
   </head>
   <body data-section={section}>
-    <RouteProgress />
-    <a class="skip" href="#main">跳到正文</a>
+    <RouteProgress locale={locale} />
+    <a class="skip" href="#main">{messages.common.skip}</a>
     <div class="site-viewport">
       <header class="site-header">
         <div class="site-leading" data-leading={reading ? 'back' : 'brand'}>
           <span class="leading-current">
             {reading ? (
-              <ActionLink href="/blog/" variant="icon" class="reading-back" direction="back" data-reading-back aria-label="返回博客">
-                <Icon name="arrow-left" size={24} cue />
+              <ActionLink href={sectionHref('blog', locale)} variant="icon" class="reading-back" direction="back" data-reading-back aria-label={messages.common.readingBack.blog}>
+                <Icon name="arrow-left" size={iconSizes.md} cue />
               </ActionLink>
             ) : (
-              <ActionLink href="/" variant="text" class="brand" direction="back" aria-label={`${site.brand}主页`}>
+              <ActionLink href={sectionHref('home', locale)} variant="text" class="brand" direction="back" aria-label={messages.common.brandHome(site.brand)}>
                 <BrandLockup />
               </ActionLink>
             )}
@@ -47,10 +75,10 @@ const { title, description = site.motto, section, reading = false } = Astro.prop
           {reading ? (
             <span class="leading-art brand" aria-hidden="true" inert><BrandLockup /></span>
           ) : (
-            <span class="leading-art reading-back" aria-hidden="true" inert><Icon name="arrow-left" size={24} /></span>
+            <span class="leading-art reading-back" aria-hidden="true" inert><Icon name="arrow-left" size={iconSizes.md} /></span>
           )}
         </div>
-        <SiteNav section={section}/>
+        <SiteNav locale={locale} section={section} alternateLinks={alternateLinks} />
       </header>
       <main id="main" tabindex="-1"><slot /></main>
     </div>

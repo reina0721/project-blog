@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { mermaidTheme } from './mermaid-theme.mjs';
+import { mermaidTheme } from '../design-system/adapters/mermaid.mjs';
+import { localeEntries, localeForContentPath } from '../config/i18n/locales.mjs';
+import { getMessages } from '../config/i18n/messages.mjs';
 
 const require = createRequire(import.meta.url);
 const contentRoot = new URL('../content/', import.meta.url);
@@ -16,7 +18,7 @@ let activeRenders = 0;
 
 async function renderSvg(source, id) {
   const mermaidScript = require.resolve('mermaid/dist/mermaid.min.js');
-  const ready = browserReady ??= import('playwright-core').then(({ chromium }) => chromium.launch());
+  const ready = browserReady ??= require('playwright-core').chromium.launch();
   activeRenders++;
   let page;
   try {
@@ -37,7 +39,7 @@ async function renderSvg(source, id) {
       return {
         svg: new XMLSerializer().serializeToString(svg),
         width: Math.ceil(width), height: Math.ceil(height),
-        title: svg.querySelector(':scope > title')?.textContent?.trim() || 'Mermaid 图表',
+        title: svg.querySelector(':scope > title')?.textContent?.trim(),
         description: svg.querySelector(':scope > desc')?.textContent?.trim(),
       };
     }, { source, id, theme: mermaidTheme });
@@ -76,9 +78,14 @@ async function writeDiagram(id, { svg, ...metadata }) {
 
 // The SVG travels with the compiled Markdown metadata. A clean output
 // directory can therefore be rebuilt even when every post is an Astro cache hit.
+/** @returns {Promise<import('@astrojs/markdown-satteri').SatteriResolvedOptions['hastPlugins'][number]>} */
 export async function createMermaidFigures(mode) {
   const files = await readDiagrams();
-  const revision = hash(JSON.stringify([...files]));
+  const labels = localeEntries.map(([locale, { contentDirectory }]) => {
+    const { diagram, expand } = getMessages(locale).gallery;
+    return [contentDirectory, diagram, expand('{title}')];
+  });
+  const revision = hash(JSON.stringify([labels, [...files]]));
   const pending = new Map();
 
   async function loadDiagram(source, id) {
@@ -116,14 +123,17 @@ export async function createMermaidFigures(mode) {
         const frontmatter = ctx.data.astro.frontmatter;
         (frontmatter.articleDiagramAssets ??= {})[id] = asset.svg;
         const url = `/diagrams/${id}.svg`;
+        const relativePath = decodeURIComponent(ctx.fileURL.href.slice(contentRoot.href.length));
+        const messages = getMessages(localeForContentPath(relativePath)).gallery;
+        const title = asset.title || messages.diagram;
         const properties = {
-          className: ['mermaid-diagram'], src: url, alt: asset.title,
+          className: ['mermaid-diagram'], src: url, alt: title,
           width: asset.width, height: asset.height, decoding: 'async',
         };
         if (asset.description) properties.ariaDescription = asset.description;
         return {
           type: 'element', tagName: 'a',
-          properties: { className: ['mermaid-preview'], href: url, ariaLabel: `放大查看，${asset.title}` },
+          properties: { className: ['mermaid-preview'], href: url, ariaLabel: messages.expand(title) },
           children: [{ type: 'element', tagName: 'img', properties, children: [] }],
         };
       },

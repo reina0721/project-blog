@@ -16,7 +16,8 @@ export async function connectControlRipple(host: HTMLElement, trigger: HTMLEleme
   layer.className = 'solid-ripple-layer';
   Object.assign(layer.style, {
     position: 'absolute', inset: '0', overflow: 'hidden',
-    borderRadius: 'inherit', pointerEvents: 'none', transition: 'background-color 15ms linear',
+    borderRadius: 'inherit', pointerEvents: 'none',
+    transition: 'background-color var(--motion-state-duration) var(--motion-state-easing)',
   });
   root.append(layer);
   try {
@@ -34,7 +35,7 @@ export async function connectControlRipple(host: HTMLElement, trigger: HTMLEleme
 
   // Hover is independent of press. Use the control's Material hover tokens,
   // including zero opacity for article links.
-  const hover = 'color-mix(in srgb, var(--md-ripple-hover-color, var(--md-sys-color-on-surface)) calc(100% * var(--md-ripple-hover-opacity, .08)), transparent)';
+  const hover = 'color-mix(in srgb, var(--md-ripple-hover-color, var(--md-sys-color-on-surface)) calc(100% * var(--md-ripple-hover-opacity, var(--state-hover-opacity))), transparent)';
   trigger.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') layer.style.backgroundColor = hover;
   });
