@@ -7,7 +7,7 @@ type SocialLink = {
 };
 
 export const identity = {
-  name: "World",
+  name: "Kansoku",
   nameLanguage: 'zh-CN',
   romanName: 'Reina',
   romanNameLanguage: 'en',
