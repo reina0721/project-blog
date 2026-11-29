@@ -3,13 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { defaultLocale, getRoute, localeEntries, localizedPostHref, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
 import { navigation } from '../config/site/navigation';
 import { getPosts, postTranslationKey, type Post } from '../lib/content';
-import About from '../views/About.astro';
-import Archive from '../views/Archive.astro';
-import Article from '../views/Article.astro';
-import Blog from '../views/Blog.astro';
-import Home from '../views/Home.astro';
-import Links from '../views/Links.astro';
-import Missing from '../views/Missing.astro';
+import { getPageView } from '../lib/page-views';
 
 type Page = { type: Section | 'missing' } | {
   type: 'article'; post: Post; newer?: Post; older?: Post; localeLinks: LocaleLink[];
@@ -63,8 +57,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { locale, page } = Astro.props;
-const views = { home: Home, blog: Blog, archive: Archive, about: About, links: Links, missing: Missing };
-const View = page.type === 'article' ? undefined : views[page.type];
+Astro.locals.pageTemplate = page.type;
+const View = getPageView(page.type);
 ---
-{page.type === 'article' && <Article locale={locale} {...page} />}
-{View && <View locale={locale} />}
+<View locale={locale} {...(page.type === 'article' ? page : {})} />

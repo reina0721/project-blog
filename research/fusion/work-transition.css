@@ -1,0 +1,46 @@
+.fusion-work-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fusion-work-stage > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.fusion-header-cover {
+  position: fixed;
+  z-index: calc(var(--shell-header-z-index) + 1);
+  pointer-events: none;
+}
+.fusion-work-stage[data-mode="center"] {
+  z-index: calc(var(--shell-header-z-index) + 1);
+}
+:root[data-drawer-active] .fusion-header-cover { visibility: hidden; }
+
+html[data-fusion-work] #main {
+  position: relative;
+  z-index: 1;
+}
+
+/* The captured paper already carries the decorative grid/stripes. */
+html[data-fusion-work="retreat"] #main .stage-field { visibility: hidden; }
+
+/* The aperture uncovers the live surface, including its own group entrances. */
+html[data-fusion-work="center"] #main {
+  --route-entry-opacity: .85;
+}
+html[data-fusion-work="center"] #main,
+html[data-fusion-work="center"] .site-header .site-leading:not([data-fusion-leading]) > .leading-current {
+  animation-name: none !important;
+}
+html[data-fusion-work="center"] .site-header .site-leading:not([data-fusion-leading]) > .leading-art {
+  animation-name: none !important;
+  visibility: hidden !important;
+}

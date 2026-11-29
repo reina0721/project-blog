@@ -1,0 +1,25 @@
+@import url('./controls.css');
+@import url('./work-transition.css');
+@import url('./header-selection.css');
+
+[data-fusion-article-title] {
+  position: fixed;
+  z-index: calc(var(--shell-header-z-index) + 1);
+  display: block;
+  pointer-events: none;
+}
+[data-fusion-title-held] { opacity: 0 !important; animation-name: none !important; }
+[data-fusion-title-row] { animation-name: none !important; }
+
+/* Keep the live content at the start of its own entrance until the outgoing
+   page has handed off to the paper underneath. */
+:root[data-fusion-content-held] #main {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+:root[data-fusion-content-held] #main *,
+:root[data-fusion-content-held] #main *::before,
+:root[data-fusion-content-held] #main *::after {
+  animation-play-state: paused !important;
+}
+::view-transition { pointer-events: none; }

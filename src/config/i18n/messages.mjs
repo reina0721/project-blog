@@ -1,14 +1,22 @@
 import { defaultLocale, localeEntries } from './locales.mjs';
+import { sectionTemplates } from '../site/page-templates.mjs';
 import zhCN from './messages/zh-CN.mjs';
 import enUS from './messages/en-US.mjs';
 
 /** @typedef {keyof typeof import('./locales.mjs').locales} Locale */
+/** @typedef {(typeof sectionTemplates)[number]['id']} Section */
 
 /** @type {Record<Locale, typeof zhCN>} */
 const messages = { 'zh-CN': zhCN, 'en-US': enUS };
 
+const navByLocale = /** @type {Record<Locale, Record<Section, string>>} */ (Object.fromEntries(
+  localeEntries.map(([locale]) => [locale, Object.fromEntries(
+    sectionTemplates.map(template => [template.id, template.name[locale]]),
+  )]),
+));
+
 /** @param {Locale} locale */
-export const getMessages = (locale = defaultLocale) => messages[locale];
+export const getMessages = (locale = defaultLocale) => ({ ...messages[locale], nav: navByLocale[locale] });
 
 export function validateMessages() {
   /** @param {unknown} reference @param {unknown} translation @param {string} path */

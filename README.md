@@ -13,6 +13,7 @@
 | `pnpm build` | 在 `dist/` 生成可以部署的静态文件 |
 | `pnpm preview` | 访问 `http://127.0.0.1:4323/`，预览最近一次生产构建 |
 | `pnpm research` | 在本机 4322 端口打开研究图册、录屏与转场实验 |
+| `pnpm research:backdrop` | 构建后在 4326 端口打开空间背景评估，`/?view=drawing` 可逐面查看图稿 |
 
 开发时打开 `pnpm dev` 终端打印的地址。Astro 和 Vite 会在保存样式、组件或 Markdown 后自动更新预览。`pnpm preview` 读取 `dist/`，改动源码后需要重新运行 `pnpm build` 才能看到变化。Astro 客户端路由在开发预览和部署后的站点都可用，点击站内链接会切换页面内容并更新地址栏，保留当前浏览器文档。文章地址也可直接打开或手动刷新。
 
@@ -21,10 +22,10 @@
 | 编辑项 | 位置 |
 | --- | --- |
 | 姓名、品牌、头像、社交账号、示例开关 | [站点身份](src/config/site/identity.ts) |
-| 栏目顺序、图标和路径 | [导航](src/config/site/navigation.ts) |
+| 页面模板、栏目顺序、图标、路径和双语导航名称 | [模板目录](src/config/site/page-templates.mjs) |
 | 好友、设计参考及其各语言简介 | [站点目录](src/config/site/directory.ts) |
 | 默认语言、内容目录、URL 前缀和语言名称 | [语言注册表](src/config/i18n/locales.mjs) |
-| 座右铭、导航文案、计数、无障碍名称 | [界面词典](src/config/i18n/messages/) |
+| 座右铭、计数、无障碍名称 | [界面词典](src/config/i18n/messages/) |
 | 各语言的完整日期与归档短日期格式 | [日期格式](src/config/i18n/formats.ts) |
 | 主题色、字体、布局、断点、控件状态、动效与图表样式 | [设计配置](src/config/design.ts) |
 | 页头、抽屉手势、进度条、阅读返回、图廊参数 | [行为配置](src/config/behavior.ts) |
@@ -84,6 +85,25 @@ summary: 这篇文章写了什么。
 当出发页和到达页的页头都可见时，从首页、博客或归档点开文章，站标向上退出，返回箭头从下方进入。退出文章时，箭头向下退出，站标从上方归位。连读下一篇时箭头留在原位。从归档连续阅读多篇后，点箭头仍会回到最初选择的那一行，同时恢复当时的滚动位置和页头显隐状态。浏览器的后退键可以逐篇回看。直接打开分享链接时，箭头通往博客列表。[阅读来源与位置恢复](src/lib/reading-origin.ts)
 
 ## 研究与验收
+
+[页面交融转场研究](research/fusion/README.md) 提供独立入口，包含首页与 About 的参考分析、不同模板的动态轮廓和半速预览。
+
+空间预览从构建产物的 `body[data-page-template]` 收集实际出现的模板，同一模板的地址和译文共用一个面。要新增栏目，在 `src/views/` 添加 Astro 视图，在模板目录登记稳定的 `id`、`view`、各语言的 `name` 和栏目 `nav`。构建完成后重新访问评估页即可看到新面。正文图片、日期与链接决定新面的图案，材料不足时生成字形版。模板可用 `theme` 指定 `gallery`、`timeline`、`connections` 或 `type`。局部纯装饰节点可加 `data-backdrop-ignore`。
+
+评估入口将面的位置、印刷坐标和镜头停点保存在 `research/backdrop/layout-state.json`。应将这份记录随模板变更一起保留。至少四个不同模板可以闭合成一个实体。原有七面使用首版布局，下一次扩容时，最小面的实际面积必须达到中位面面积的 50%。
+
+独立 Gallery 样例可以在同一个预览服务中经历三次真实构建。在 PowerShell 中先创建七面基线并启动预览，保留终端打印的样例目录。
+
+```powershell
+$galleryFixture = Join-Path $env:TEMP ('blog-gallery-' + [guid]::NewGuid())
+node research/backdrop/gallery-fixture.mjs $galleryFixture baseline
+$env:BACKDROP_PROJECT_ROOT = $galleryFixture
+node research/backdrop/preview.mjs 4327
+```
+
+在另一个终端设置 `$galleryFixture` 为同一目录。运行 `node research/backdrop/gallery-fixture.mjs $galleryFixture initial`，刷新预览后可进入含 3 张图的双语 Gallery。再运行 `node research/backdrop/gallery-fixture.mjs $galleryFixture expanded`，同一评估地址会显示 103 张图采样出的拼版。样例复用并循环命名站内现有的八张素材。
+
+通过 `node --test research/backdrop/*.test.mjs` 运行布局与素材回归。通过 `node research/backdrop/check-navigation.mjs http://127.0.0.1:4327` 在 Chromium 复验真实导航、阅读面、后退和手机端 2D 回退。
 
 - [首页冷加载、刷新与进出文章的页头实拍对照](research/comparison/brand-back.webp)
 - [博客文章卡、归档文章行与归档页首按钮的水波实拍](research/comparison/ripple-modes.webp)

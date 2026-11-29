@@ -16,7 +16,6 @@ export default {
     /** @param {string} label */
     sampleAccountText: (label) => `${label}`,
   },
-  nav: { home: 'Home', blog: 'Blog', archive: 'Archive', links: 'Links', about: 'About' },
   home: {
     /** @param {string} name */
     knowOwner: (name) => `了解${name}`,

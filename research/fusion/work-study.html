@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>作品详情 → About · 转场对照</title>
+  <link rel="stylesheet" href="/__fusion/work-study.css">
+  <script type="module" src="/__fusion/work-study.js"></script>
+</head>
+<body>
+  <main>
+    <header class="study-intro">
+      <div>
+        <h1>作品详情 <span aria-hidden="true">→</span> About</h1>
+        <p>M – Lettre Infinie 的正向转场对照</p>
+      </div>
+      <nav class="study-controls" aria-label="对照播放">
+        <a href="/work/m-lettre-infinie" class="study-return" data-study-target="work">回到作品</a>
+        <a href="/about?study=work" class="study-play" data-study-target="about">前往 About <span aria-hidden="true">→</span></a>
+        <button type="button" data-study-replay>重播</button>
+        <button type="button" aria-label="以半速播放" aria-pressed="false" data-study-speed>0.5×</button>
+      </nav>
+    </header>
+    <figure>
+      <div class="study-stage" data-study-stage data-phase="loading" aria-busy="true">
+        <div class="study-composite" aria-hidden="true">
+          <img data-study-background alt="" hidden>
+          <div data-study-atlas hidden></div>
+          <div data-study-atlas-next hidden></div>
+          <div data-study-reveal></div>
+          <div data-study-copy></div>
+          <img data-study-header alt="" hidden>
+        </div>
+        <a class="study-frame-about" href="/about?study=work" data-study-target="about"
+          aria-label="在对照画面播放 About" title="播放到 About" hidden></a>
+        <p class="study-status" role="status" data-study-status>正在读取对照画面…</p>
+      </div>
+      <figcaption>
+        对照画面取样自 Justine Soulié 的
+        <a href="https://justinesoulie.fr/work/m-lettre-infinie" target="_blank" rel="noopener">M – Lettre Infinie</a> 与
+        <a href="https://justinesoulie.fr/about" target="_blank" rel="noopener">About</a>。
+        <a href="/blog/hello-world/" class="study-blog">在博客中试切</a>
+      </figcaption>
+    </figure>
+  </main>
+</body>
+</html>

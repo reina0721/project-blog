@@ -1,0 +1,50 @@
+.main-nav[data-fusion-selection-held] .nav-item[aria-current="page"] {
+  color: var(--md-navigation-bar-inactive-icon-color);
+}
+.main-nav[data-fusion-selection-held] .nav-item[aria-current="page"] > .nav-marker {
+  visibility: hidden;
+}
+.main-nav[data-fusion-selection-held] .nav-item[aria-current="page"] .glyph-part {
+  fill: none;
+}
+.main-nav[data-fusion-selection-held] .nav-item[aria-current="page"]:not([data-pressed], :focus-visible) .glyph-detail {
+  opacity: var(--controls-glyph-detail-opacity);
+}
+.main-nav[data-fusion-selection-held] [data-fusion-previous-selection] {
+  color: var(--md-navigation-bar-active-icon-color);
+}
+.main-nav[data-fusion-selection-held] [data-fusion-previous-selection] .glyph-part {
+  fill: var(--controls-nav-item-fill);
+}
+.main-nav[data-fusion-selection-held] [data-fusion-previous-selection] .glyph-detail {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fusion-work="center"] .site-header .site-leading[data-fusion-leading] {
+    --lead-travel: clamp(var(--route-leading-min), calc(var(--bar-height) * var(--route-leading-height-ratio)), var(--touch-target));
+    overflow: clip;
+  }
+  html[data-fusion-work="center"] .site-header .site-leading[data-fusion-leading="open"] {
+    --lead-exit: calc(0px - var(--lead-travel));
+    --lead-enter: var(--lead-travel);
+  }
+  html[data-fusion-work="center"] .site-header .site-leading[data-fusion-leading="close"] {
+    --lead-exit: var(--lead-travel);
+    --lead-enter: calc(0px - var(--lead-travel));
+  }
+  html[data-fusion-work="center"] .site-header .site-leading[data-fusion-leading] > .leading-art {
+    visibility: visible;
+    animation: leading-out calc(var(--route-leading-out) * var(--fusion-header-speed)) linear both;
+  }
+  html[data-fusion-work="center"] .site-header .site-leading[data-fusion-leading] > .leading-current {
+    animation: leading-in calc(var(--route-leading-in) * var(--fusion-header-speed)) linear both;
+  }
+
+  .main-nav[data-fusion-selection-held] .nav-item[aria-current="page"]:not([data-pressed], :active, :focus-visible) .glyph-part {
+    transform: none;
+  }
+  .main-nav[data-fusion-selection-held] [data-fusion-previous-selection]:not([data-pressed], :active) .glyph-part {
+    transform: var(--glyph-selected);
+  }
+}

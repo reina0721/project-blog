@@ -1,9 +1,5 @@
-export const navigation = [
-  { key: 'home', href: '/', icon: 'home' },
-  { key: 'blog', href: '/blog/', icon: 'book' },
-  { key: 'archive', href: '/archive/', icon: 'archive' },
-  { key: 'links', href: '/links/', icon: 'link' },
-  { key: 'about', href: '/about/', icon: 'user' },
-] as const;
+import { sectionTemplates } from './page-templates.mjs';
+
+export const navigation = sectionTemplates.map(({ id, nav }) => ({ key: id, ...nav }));
 
 export type Section = typeof navigation[number]['key'];

@@ -13,7 +13,6 @@ const messages = {
     sampleAccountLabel: (label) => `${label} homepage `,
     sampleAccountText: (label) => `${label} `,
   },
-  nav: { home: 'Home', blog: 'Blog', archive: 'Archive', links: 'Links', about: 'About' },
   home: {
     knowOwner: (name) => `About ${name}`,
     visitBlog: 'Visit the blog', scrollLabel: 'Scroll', scrollToRecent: 'Scroll to recent posts', recent: 'Recent posts',

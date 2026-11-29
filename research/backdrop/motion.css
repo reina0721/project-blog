@@ -1,0 +1,78 @@
+.site-viewport:has(> .study-field) { isolation: isolate; }
+.study-field {
+  position: fixed;
+  inset: var(--header-height, var(--bar-height)) 0 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.site-viewport:has(.site-header[data-scroll-hidden]) > .study-field { inset-block-start: 0; }
+.study-field[hidden] { display: none; }
+.study-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .11;
+  mask-image: radial-gradient(ellipse 54% 51% at 51% 51%, #0001 10%, #0004 47%, black 100%);
+}
+.study-field[data-reading] canvas {
+  opacity: .095;
+  mask-image: linear-gradient(90deg, black, #0005 20%, #0001 30%, #0001 70%, #0005 80%, black);
+}
+.site-viewport[data-space-proof] #main { visibility: hidden; }
+.site-viewport[data-space-proof] { background-image: none; }
+.study-field[data-proof] canvas { opacity: 1; mask-image: none; }
+
+.study-controls {
+  position: fixed;
+  z-index: 5;
+  inset: auto auto max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #d9e2e6;
+  border-radius: 999px;
+  color: #495e68;
+  background: #fcfdfeef;
+  box-shadow: 0 2px 12px #2f43510a;
+  font: 600 12px/1.2 var(--sans);
+}
+.study-controls button {
+  height: 36px;
+  min-width: 42px;
+  padding-inline: 11px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.study-controls button:hover { background: #edf3f4; }
+.study-controls button[aria-pressed="true"] { background: #e8f0f2; color: #395a64; }
+.study-controls button:disabled { opacity: .4; cursor: default; }
+.study-controls button:focus-visible { outline: 2px solid #6d8d99; outline-offset: 1px; }
+@media (max-width: 520px) {
+  .study-controls {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    inset-inline-start: max(8px, env(safe-area-inset-left));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    border-radius: 16px;
+  }
+  .study-controls button { height: 32px; padding-inline: 8px; }
+}
+
+
+
+.study-controls a[data-action=next] {
+  border-inline-start: 1px solid #d9e2e6;
+  padding: 8px 9px;
+  color: inherit;
+  cursor: pointer;
+}
+.study-controls a[hidden] { display: none; }
+@media (max-width: 520px) {
+  .study-controls a[data-action=next] { grid-column: 1 / -1; border: 0; text-align: center; }
+}

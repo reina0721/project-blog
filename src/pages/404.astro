@@ -1,5 +1,8 @@
 ---
 import { defaultLocale } from '../config/i18n/locales.mjs';
-import Missing from '../views/Missing.astro';
+import { getPageView } from '../lib/page-views';
+
+Astro.locals.pageTemplate = 'missing';
+const Missing = getPageView(Astro.locals.pageTemplate);
 ---
 <Missing locale={defaultLocale} />

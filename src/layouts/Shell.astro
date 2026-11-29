@@ -9,6 +9,7 @@ import { reading as readingSettings } from '../config/behavior';
 import { iconSizes, theme } from '../design-system/index.mjs';
 import { defaultLocale, getMessages, localeEntries, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
 import { site } from '../config/site';
+import { getPageTemplate } from '../config/site/page-templates.mjs';
 import '../styles/global.css';
 import '../styles/motion.css';
 
@@ -21,7 +22,11 @@ interface Props {
   missing?: boolean;
   localeLinks?: LocaleLink[];
 }
-const { locale, title, section, reading = false, missing = false } = Astro.props;
+const { locale, title, section: sectionOverride, reading = false, missing = false } = Astro.props;
+const pageTemplate = Astro.locals.pageTemplate;
+if (!pageTemplate) throw new Error(`No page template registered for ${Astro.url.pathname}.`);
+const template = getPageTemplate(pageTemplate);
+const section = sectionOverride ?? ('nav' in template ? template.id : undefined);
 const messages = getMessages(locale);
 const description = Astro.props.description ?? messages.site.motto;
 const localeLinks = Astro.props.localeLinks ?? localeEntries.map(([language]) => ({
@@ -55,7 +60,7 @@ const alternateLinks = localeLinks.filter((link) => link.locale !== locale);
     </script>
     <ClientRouter fallback="swap" />
   </head>
-  <body data-section={section}>
+  <body data-section={section} data-page-template={pageTemplate}>
     <RouteProgress locale={locale} />
     <a class="skip" href="#main">{messages.common.skip}</a>
     <div class="site-viewport">
