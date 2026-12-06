@@ -19,9 +19,10 @@ function installDrawer() {
   const controller = new AbortController();
   const listeners = { signal: controller.signal };
   const passiveListeners = { ...listeners, passive: true };
-  const nav = fallback.querySelector('nav')!;
+  const content = fallback.querySelector<HTMLElement>('[data-drawer-content]')!;
+  const nav = content.querySelector('nav')!;
   fallback.open = false;
-  panel.append(nav);
+  panel.append(content);
   document.body.append(dialog);
   root.dataset.drawerReady = '';
 
@@ -114,7 +115,10 @@ function installDrawer() {
   }, listeners);
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
-    const last = Array.from(nav.querySelectorAll<HTMLElement>('.action-link[href]:not([data-md-preparing])')).at(-1);
+    const focusables = Array.from(content.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), summary, [tabindex]:not([tabindex="-1"])',
+    )).filter(el => !el.hasAttribute('data-md-preparing'));
+    const last = focusables.at(-1);
     const active = document.activeElement;
     if (event.shiftKey && (active === closeButton || active === panel || active === dialog)) {
       event.preventDefault();
@@ -170,7 +174,7 @@ function installDrawer() {
   document.addEventListener('touchcancel', () => end(true), passiveListeners);
   document.addEventListener('blue:route-leave', event => {
     const detail = (event as CustomEvent<{ link?: HTMLElement; waitUntil?: (done: Promise<void>) => void }>).detail;
-    if (!dialog.open || !detail?.link || !nav.contains(detail.link)) return;
+    if (!dialog.open || !detail?.link || !content.contains(detail.link)) return;
     if (!detail.waitUntil) {
       settle(false, true);
       return;

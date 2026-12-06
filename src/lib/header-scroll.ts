@@ -50,7 +50,7 @@ function onScroll() {
   const bar = header();
   if (!bar) return;
   const y = scrollPosition();
-  if (route || root.matches('[data-motion-stage],[data-restoring-reading],[data-drawer-active],[data-gallery-open]')) {
+  if (route || root.matches('[data-motion-stage],[data-restoring-reading],[data-drawer-active],[data-gallery-open],[data-header-menu-open]')) {
     extremum = y;
     return;
   }

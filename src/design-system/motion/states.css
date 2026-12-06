@@ -55,6 +55,11 @@
   --shell-social-tip-transform: translate(-50%,-3px);
   --shell-social-tip-visible-transform: translate(-50%,0);
   --shell-nav-label-pressed-transform-desktop: translate(-2px,1px);
+  --shell-header-menu-duration: 160ms;
+  --shell-header-menu-close-duration: 115ms;
+  --shell-header-menu-closed-transform: translateY(-6px) scale(.96);
+  --shell-header-tip-transform: translateY(-3px);
+  --shell-header-tip-visible-transform: translateY(0);
 
   /* 首页的个人介绍与最近文章 */
   --home-orbit-spark-transform-origin: 120px 120px;

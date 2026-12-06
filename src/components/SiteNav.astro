@@ -3,40 +3,97 @@ import Icon from './Icon.astro';
 import ActionLink from './ActionLink.astro';
 import SiteMark from './SiteMark.astro';
 import { iconSizes, iconStroke } from '../design-system/index.mjs';
-import { getMessages, locales, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
+import { getMessages, locales, sectionHref, type Locale, type LocaleOption, type Section } from '../config/i18n';
 import { site } from '../config/site';
 import '../styles/drawer.css';
 
-interface Props { locale: Locale; section?: Section; alternateLinks: LocaleLink[] }
-const { locale, section, alternateLinks } = Astro.props;
+interface Props { locale: Locale; section?: Section; localeOptions: LocaleOption[] }
+const { locale, section, localeOptions } = Astro.props;
 const messages = getMessages(locale);
 const links = site.nav.map((item) => ({ ...item, href: sectionHref(item.key, locale), label: messages.nav[item.key] }));
+const hasLanguageMenu = localeOptions.length > 1;
+const hasHeaderActions = hasLanguageMenu;
+const currentLocaleLabel = locales[locale].label;
+const languageMenuLabel = messages.common.languageMenu(currentLocaleLabel);
 ---
-<nav class="main-nav" aria-label={messages.common.mainNavigation}>
-  {links.map(item => <ActionLink variant="nav" class="nav-item" href={item.href} aria-label={item.label} aria-current={section === item.key ? 'page' : undefined}>
-    <span class="nav-hit"><md-icon class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={iconSizes.md} animated /></md-icon></span>
-    <span class="nav-label"><span>{item.label}</span></span>
-    {section === item.key && <i class="nav-marker" aria-hidden="true"></i>}
-  </ActionLink>)}
-  {alternateLinks.map((link) => <ActionLink variant="nav" class="nav-item language-switch" href={link.href}
-    hreflang={link.locale} aria-label={messages.common.switchLanguage(locales[link.locale].label)}>
-    <span class="nav-label" lang={link.locale}><span>{locales[link.locale].label}</span></span>
-  </ActionLink>)}
-</nav>
+<div class="header-trailing">
+  <nav class="main-nav" aria-label={messages.common.mainNavigation}>
+    {links.map(item => <ActionLink variant="nav" class="nav-item" href={item.href} aria-label={item.label} aria-current={section === item.key ? 'page' : undefined}>
+      <span class="nav-hit"><md-icon class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={iconSizes.md} animated /></md-icon></span>
+      <span class="nav-label"><span>{item.label}</span></span>
+      {section === item.key && <i class="nav-marker" aria-hidden="true"></i>}
+    </ActionLink>)}
+  </nav>
+  {hasHeaderActions && <>
+    <span class="header-divider" aria-hidden="true"></span>
+    <div class="header-actions" role="group" aria-label={messages.common.siteControls}>
+      {hasLanguageMenu && (
+        <details class="header-menu language-menu" data-header-menu>
+          <summary class="header-action-trigger" aria-label={languageMenuLabel} aria-haspopup="true" aria-expanded="false">
+            <md-ripple for="" aria-hidden="true"></md-ripple>
+            <md-focus-ring aria-hidden="true"></md-focus-ring>
+            <span class="header-action-icon" aria-hidden="true"><Icon name="languages" size={iconSizes.gallery} /></span>
+            <span class="header-tip" aria-hidden="true">{languageMenuLabel}</span>
+          </summary>
+          <div class="header-menu-panel" role="group" aria-label={messages.common.language}>
+            {localeOptions.map((option) => option.current ? (
+              <span class="header-menu-option is-current" aria-current="true" lang={option.locale}>
+                <span class="header-menu-option-copy">
+                  <span class="header-menu-option-label">{option.label}</span>
+                </span>
+                <span class="header-menu-check" aria-hidden="true"><Icon name="check" size={iconSizes.arrow} /></span>
+              </span>
+            ) : (
+              <ActionLink variant="plain" class="header-menu-option" href={option.href} hreflang={option.locale}
+                aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
+                <span class="header-menu-option-copy">
+                  <span class="header-menu-option-label" lang={option.locale}>{option.label}</span>
+                  {option.fallback && <span class="header-menu-option-hint">{messages.common.languageFallbackHint}</span>}
+                </span>
+              </ActionLink>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  </>}
+</div>
 <details class="drawer-fallback">
   <summary aria-label={messages.common.siteNavigation}>
     <svg aria-hidden="true" width={iconSizes.md} height={iconSizes.md} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={iconStroke.drawer} stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12" /></svg>
   </summary>
-  <nav class="drawer-nav" aria-label={messages.common.mainNavigation}>
-    {links.map(item => <ActionLink variant="nav" class="nav-item drawer-item" href={item.href} aria-current={section === item.key ? 'page' : undefined}>
-      <span class="nav-hit"><md-icon class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={iconSizes.md} animated /></md-icon></span>
-      <span class="nav-label"><span>{item.label}</span></span>
-    </ActionLink>)}
-    {alternateLinks.map((link) => <ActionLink variant="nav" class="nav-item drawer-item language-switch" href={link.href}
-      hreflang={link.locale} aria-label={messages.common.switchLanguage(locales[link.locale].label)}>
-      <span class="nav-label" lang={link.locale}><span>{locales[link.locale].label}</span></span>
-    </ActionLink>)}
-  </nav>
+  <div class="drawer-content" data-drawer-content>
+    <nav class="drawer-nav" aria-label={messages.common.mainNavigation}>
+      {links.map(item => <ActionLink variant="nav" class="nav-item drawer-item" href={item.href} aria-current={section === item.key ? 'page' : undefined}>
+        <span class="nav-hit"><md-icon class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={iconSizes.md} animated /></md-icon></span>
+        <span class="nav-label"><span>{item.label}</span></span>
+      </ActionLink>)}
+    </nav>
+    {hasHeaderActions && (
+      <div class="drawer-utilities" role="group" aria-label={messages.common.siteControls}>
+        {hasLanguageMenu && (
+          <div class="drawer-utility-group" data-utility="language">
+            <span class="drawer-utility-label" id="drawer-language-label">
+              <Icon name="languages" size={iconSizes.sm} />
+              <span>{messages.common.language}</span>
+            </span>
+            <div class="locale-segmented" role="group" aria-labelledby="drawer-language-label" data-count={localeOptions.length}>
+              {localeOptions.map((option) => option.current ? (
+                <span class="locale-pill is-current" aria-current="true" lang={option.locale}>
+                  <span>{option.label}</span>
+                </span>
+              ) : (
+                <ActionLink variant="plain" class="locale-pill" href={option.href} hreflang={option.locale}
+                  aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
+                  <span lang={option.locale}>{option.label}</span>
+                </ActionLink>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
 </details>
 <md-icon-button class="drawer-button" data-drawer-toggle aria-label={messages.common.openNavigation} aria-controls="site-drawer" aria-expanded="false">
   <svg aria-hidden="true" width={iconSizes.md} height={iconSizes.md} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={iconStroke.drawer} stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12" /></svg>
@@ -54,4 +111,5 @@ const links = site.nav.map((item) => ({ ...item, href: sectionHref(item.key, loc
 <script>
   import '@material/web/icon/icon.js';
   import '../lib/drawer';
+  import '../lib/header-menus';
 </script>

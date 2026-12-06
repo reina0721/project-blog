@@ -35,7 +35,7 @@ export default {
   // 导航栏与手机菜单。
   navigation: {
     // 单位为 CSS 像素。视口宽度小于或等于此值时，切换到手机菜单并启用抽屉手势。
-    mobileBreakpointPx: 720,
+    mobileBreakpointPx: 860,
     // 手机菜单从屏幕侧面滑出时的宽度与速度。
     drawer: {
       // 占屏幕宽度的百分比，填写 1～100；例如 78 表示占 78%。

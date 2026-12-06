@@ -7,6 +7,13 @@ export { getMessages } from './messages.mjs';
 export type Locale = keyof typeof locales;
 export type { Section };
 export type LocaleLink = { locale: Locale; href: string };
+export type LocaleOption = {
+  locale: Locale;
+  label: string;
+  href: string;
+  current: boolean;
+  fallback: boolean;
+};
 export type LocalizedText = string | Partial<Record<Locale, string>>;
 
 export function localizedValue(value: LocalizedText | undefined, locale: Locale) {
@@ -42,6 +49,24 @@ export const missingHref = (locale: Locale) => locale === defaultLocale ? '/404.
 
 export function localizedPostHref(slug: string, locale: Locale): string {
   return sectionHref('blog', locale) + slug.split('/').map(encodeURIComponent).join('/') + '/';
+}
+
+export function buildLocaleOptions(
+  currentLocale: Locale,
+  localeLinks: LocaleLink[],
+  fallbackSection: Section = 'blog',
+): LocaleOption[] {
+  const byLocale = new Map(localeLinks.map((link) => [link.locale, link.href]));
+  return localeEntries.map(([language, meta]) => {
+    const directHref = byLocale.get(language);
+    return {
+      locale: language,
+      label: meta.label,
+      href: directHref ?? sectionHref(fallbackSection, language),
+      current: language === currentLocale,
+      fallback: !directHref,
+    };
+  });
 }
 
 export type SiteRoute = { locale: Locale; section?: Section; slug?: string };

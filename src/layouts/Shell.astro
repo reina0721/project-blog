@@ -7,7 +7,7 @@ import RouteProgress from '../components/RouteProgress.astro';
 import SiteNav from '../components/SiteNav.astro';
 import { reading as readingSettings } from '../config/behavior';
 import { iconSizes, theme } from '../design-system/index.mjs';
-import { defaultLocale, getMessages, localeEntries, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
+import { defaultLocale, buildLocaleOptions, getMessages, localeEntries, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
 import { site } from '../config/site';
 import '../styles/global.css';
 import '../styles/motion.css';
@@ -32,6 +32,7 @@ const ownLink = localeLinks.find((link) => link.locale === locale);
 const defaultLink = localeLinks.find((link) => link.locale === defaultLocale);
 const siteUrl = missing ? undefined : Astro.site;
 const alternateLinks = localeLinks.filter((link) => link.locale !== locale);
+const localeOptions = buildLocaleOptions(locale, localeLinks, section ?? 'home');
 ---
 <!doctype html>
 <html lang={locale}>
@@ -78,7 +79,7 @@ const alternateLinks = localeLinks.filter((link) => link.locale !== locale);
             <span class="leading-art reading-back" aria-hidden="true" inert><Icon name="arrow-left" size={iconSizes.md} /></span>
           )}
         </div>
-        <SiteNav locale={locale} section={section} alternateLinks={alternateLinks} />
+        <SiteNav locale={locale} section={section} localeOptions={localeOptions} />
       </header>
       <main id="main" tabindex="-1"><slot /></main>
     </div>

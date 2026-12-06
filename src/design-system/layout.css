@@ -37,6 +37,21 @@
   --shell-nav-icon-z-index: 2;
   --shell-nav-label-z-index: 2;
   --shell-nav-focus-ring-layer: 3;
+  --shell-header-divider-width: 1px;
+  --shell-header-divider-height: 18px;
+  --shell-header-divider-margin: clamp(6px, .8vw, 14px);
+  --shell-header-actions-gap: 4px;
+  --shell-header-action-size: 40px;
+  --shell-header-menu-offset: 6px;
+  --shell-header-menu-min-width: 176px;
+  --shell-header-menu-max-width: min(260px, calc(100vw - 32px));
+  --shell-header-menu-padding: 6px;
+  --shell-header-menu-radius: var(--radius-entry);
+  --shell-header-menu-option-min-height: 40px;
+  --shell-header-menu-option-padding: 8px 12px;
+  --shell-header-menu-option-radius: 10px;
+  --shell-header-menu-option-gap: 12px;
+  --shell-header-menu-z-index: 20;
   --shell-social-tip-z-index: 6;
   --shell-social-tip-top: calc(100% + 2px);
   --shell-social-tip-border-radius: 4px;
@@ -262,6 +277,13 @@
   --drawer-item-gap-mobile: 15px;
   --drawer-item-border-radius-mobile: 28px;
   --drawer-item-shape-mobile: 28px;
+  --drawer-utilities-gap-mobile: 14px;
+  --drawer-utilities-padding-top-mobile: 16px;
+  --drawer-utilities-margin-top-mobile: 16px;
+  --drawer-utility-group-gap-mobile: 8px;
+  --drawer-segmented-padding-mobile: 3px;
+  --drawer-segmented-gap-mobile: 3px;
+  --drawer-segmented-item-min-height-mobile: 40px;
 
   /* 文章图廊 */
   --gallery-article-image-preview-gap: 8px;

@@ -6,8 +6,15 @@ export default {
     brandHome: (brand) => `${brand}主页`,
     mainNavigation: '主导航', siteNavigation: '站点导航',
     openNavigation: '打开导航', closeNavigation: '关闭导航',
+    siteControls: '站点功能',
+    language: '语言',
+    /** @param {string} current */
+    languageMenu: (current) => `语言 · ${current}`,
+    languageFallbackHint: '前往博客',
     /** @param {string} language */
     switchLanguage: (language) => `切换语言至${language}`,
+    /** @param {string} language */
+    switchLanguageFallback: (language) => `当前文章暂无${language}译稿，前往${language}博客`,
     routeProgress: '正在打开页面',
     readingBack: { home: '返回最近文章', blog: '返回博客', archive: '返回归档' },
     socialAccounts: '社区账号', sampleSocials: '示例社区入口',

@@ -12,8 +12,9 @@
   .drawer-button > svg { fill:none; }
   .drawer-fallback summary { display:grid; place-items:center; cursor:pointer; list-style:none; }
   .drawer-fallback summary::-webkit-details-marker { display:none; }
-  .drawer-fallback[open] > .drawer-nav {
+  .drawer-fallback[open] > .drawer-content {
     position:absolute; right:0; top:100%; width:var(--drawer-nav-width-mobile);
+    max-height:calc(100dvh - var(--bar-height) - 24px);
     padding:var(--drawer-nav-padding-mobile); border-radius:var(--drawer-nav-border-radius-mobile); background:var(--surface);
     box-shadow:var(--drawer-nav-box-shadow-mobile);
   }
@@ -37,18 +38,24 @@
   }
   #site-drawer::backdrop { background:transparent; }
   .drawer-panel {
-    position:absolute; inset:0 auto 0 0; width:var(--drawer-width);
+    position:absolute; inset:0 auto 0 0; width:var(--drawer-width); height:100%;
+    display:flex; flex-direction:column;
     padding:var(--drawer-panel-padding-mobile);
-    overflow-y:auto; overscroll-behavior:contain; border-radius:var(--drawer-panel-border-radius-mobile);
+    overflow:hidden; border-radius:var(--drawer-panel-border-radius-mobile);
     background:var(--md-sys-color-surface-container); box-shadow:var(--drawer-panel-box-shadow-mobile);
     transform:translateX(calc((var(--drawer-progress) - 1) * 100%));
     transition:transform var(--drawer-duration) var(--drawer-ease);
   }
   .drawer-panel:focus { outline:none; }
   :root[data-drawer-dragging] :is(.site-viewport,#site-drawer,.drawer-panel) { transition:none; }
-  .drawer-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--drawer-heading-gap-mobile); padding:var(--drawer-heading-padding-mobile); }
+  .drawer-heading { flex:none; display:flex; align-items:center; justify-content:space-between; gap:var(--drawer-heading-gap-mobile); padding:var(--drawer-heading-padding-mobile); }
   .drawer-brand { display:inline-flex; align-items:center; gap:var(--drawer-brand-gap-mobile); color:var(--display-ink); font-size:var(--drawer-brand-font-size-mobile); font-weight:var(--drawer-brand-font-weight-mobile); }
-  .drawer-nav { display:grid; gap:var(--drawer-nav-gap-mobile); --md-navigation-bar-icon-size:var(--icon-control); --md-navigation-bar-inactive-icon-color:var(--md-sys-color-on-surface-variant); }
+  .drawer-content {
+    flex:1 1 auto; min-height:0;
+    display:flex; flex-direction:column;
+    overflow-y:auto; overscroll-behavior:contain;
+  }
+  .drawer-nav { flex:none; display:grid; gap:var(--drawer-nav-gap-mobile); margin-bottom:var(--drawer-utilities-margin-top-mobile); --md-navigation-bar-icon-size:var(--icon-control); --md-navigation-bar-inactive-icon-color:var(--md-sys-color-on-surface-variant); }
   .drawer-nav .drawer-item {
     justify-content:flex-start; min-height:var(--drawer-item-min-height-mobile); padding:var(--drawer-item-padding-mobile); gap:var(--drawer-item-gap-mobile); border-radius:var(--drawer-item-border-radius-mobile);
     font:var(--drawer-item-font); color:var(--md-sys-color-on-surface-variant);
@@ -60,8 +67,75 @@
   }
   .drawer-nav .drawer-item[data-nav-pending] { color:var(--md-sys-color-on-secondary-container); background:var(--md-sys-color-secondary-container); }
   .drawer-nav .drawer-item > md-ripple { inset:0; block-size:auto; border-radius:inherit; }
+
+  /* 抽屉底部拇指区偏好停靠栏 */
+  .drawer-utilities {
+    flex:none; margin-top:auto;
+    padding:var(--drawer-utilities-padding-top-mobile) 4px 4px;
+    border-top:1px solid var(--line);
+    display:grid; gap:var(--drawer-utilities-gap-mobile);
+  }
+  .drawer-utility-group { display:grid; gap:var(--drawer-utility-group-gap-mobile); }
+  .drawer-utility-label {
+    display:inline-flex; align-items:center; gap:6px; padding-inline:6px;
+    color:var(--muted); font:var(--drawer-utility-label-font);
+  }
+  .locale-segmented {
+    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+    padding:var(--drawer-segmented-padding-mobile); gap:var(--drawer-segmented-gap-mobile);
+    border:1px solid var(--card-line); border-radius:var(--radius-pill); background:var(--drawer-segmented-surface);
+  }
+  .locale-segmented:has(> :nth-child(3)) {
+    display:flex; flex-wrap:wrap; gap:6px; padding:0;
+    border:0; border-radius:0; background:transparent;
+  }
+  .locale-pill {
+    position:relative; isolation:isolate;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:var(--drawer-segmented-item-min-height-mobile);
+    padding:6px 12px; border-radius:var(--radius-pill);
+    color:var(--md-sys-color-on-surface-variant); font:var(--drawer-segmented-font);
+    text-align:center; white-space:nowrap;
+    --md-focus-ring-shape:var(--radius-pill);
+  }
+  .locale-segmented:has(> :nth-child(3)) .locale-pill {
+    flex:1 1 auto;
+    border:1px solid var(--card-line);
+    background:var(--drawer-segmented-surface);
+  }
+  .locale-pill > span { position:relative; z-index:1; }
+  .locale-pill > md-ripple { inset:0; border-radius:inherit; z-index:0; }
+  .locale-pill.is-current,
+  .locale-segmented:has(> :nth-child(3)) .locale-pill.is-current {
+    border-color:transparent;
+    color:var(--md-sys-color-on-secondary-container);
+    background:var(--md-sys-color-secondary-container);
+    box-shadow:var(--drawer-segmented-active-shadow);
+    cursor:default;
+  }
+  .locale-segmented:has([data-nav-pending]) .locale-pill.is-current {
+    color:var(--md-sys-color-on-surface-variant);
+    background:transparent;
+    box-shadow:none;
+  }
+  .locale-segmented:has(> :nth-child(3)):has([data-nav-pending]) .locale-pill.is-current {
+    background:var(--drawer-segmented-surface);
+  }
+  .locale-pill[data-nav-pending] {
+    color:var(--md-sys-color-on-secondary-container);
+    background:var(--md-sys-color-secondary-container);
+    box-shadow:var(--drawer-segmented-active-shadow);
+  }
+  @media (hover:hover) {
+    .locale-pill.action-link:hover { color:var(--action-ink); }
+    .locale-pill.action-link:not(:has(> md-ripple:defined)):hover { background:var(--state-hover-fill); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .locale-pill { transition:color var(--motion-state-duration) var(--motion-state-easing), background-color var(--motion-state-duration) var(--motion-state-easing); }
+  }
   @media (prefers-reduced-motion:reduce) {
     :root[data-drawer-active] { --drawer-duration:0ms; }
     :root[data-drawer-active] .site-viewport { transform:none; }
+    .locale-pill > md-ripple { visibility:hidden; }
   }
 }
