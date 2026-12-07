@@ -120,8 +120,8 @@ function installHeaderMenus() {
 
     panel?.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target.closest('.header-menu-option') : null;
-      if (target?.classList.contains('is-current')) {
-        closeMenu(menu);
+      if (target?.matches('.is-current, [data-menu-close-on-click]')) {
+        closeMenu(menu, { restoreFocus: event.detail === 0 });
       }
     }, listeners);
 

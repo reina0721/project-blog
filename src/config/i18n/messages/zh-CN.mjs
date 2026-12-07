@@ -7,6 +7,12 @@ export default {
     mainNavigation: '主导航', siteNavigation: '站点导航',
     openNavigation: '打开导航', closeNavigation: '关闭导航',
     siteControls: '站点功能',
+    appearance: '外观',
+    /** @param {string} mode */
+    appearanceMenu: (mode) => `外观 · ${mode}`,
+    themeAuto: '自动',
+    themeLight: '浅色',
+    themeDark: '深色',
     language: '语言',
     /** @param {string} current */
     languageMenu: (current) => `语言 · ${current}`,

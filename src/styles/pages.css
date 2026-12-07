@@ -239,6 +239,24 @@ body:has(.reading-page) {background-image:none;}
 .article-prose figcaption { margin-top: var(--pages-prose-caption-margin-top); text-align: center; font-size: var(--pages-prose-caption-font-size); color: var(--muted); }
 .article-prose pre, .article-prose table { max-width: 100%; overflow-x: auto; }
 .article-prose pre { padding: var(--pages-prose-code-block-padding); border-radius: var(--pages-prose-code-block-radius); font-size: var(--pages-prose-code-block-font-size); line-height: var(--text-leading-normal); }
+:root[data-theme="dark"] .article-prose .astro-code,
+:root[data-theme="dark"] .article-prose .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+:root[data-theme="dark"] .article-prose .mermaid-preview > .mermaid-diagram {
+  filter: brightness(.92) contrast(1.02);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .article-prose .astro-code,
+  :root:not([data-theme="light"]) .article-prose .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+  :root:not([data-theme="light"]) .article-prose .mermaid-preview > .mermaid-diagram {
+    filter: brightness(.92) contrast(1.02);
+  }
+}
 .article-prose .mermaid-preview {
   display: block;
   position: relative;

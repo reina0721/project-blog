@@ -42,3 +42,8 @@ export const gallery = {
   initialCoverage: 0.96,
   maxZoomRatio: 3,
 };
+
+export const theme = {
+  storageKey: 'blueNotesTheme',
+  transitionDurationMs: 220,
+};

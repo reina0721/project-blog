@@ -23,6 +23,9 @@ export default {
   },
   markdown: {
     syntaxHighlight: { type: 'shiki', excludeLangs: ['math', 'mermaid'] },
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+    },
   },
   integrations: [{
     name: 'design-system',

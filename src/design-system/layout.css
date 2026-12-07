@@ -37,9 +37,7 @@
   --shell-nav-icon-z-index: 2;
   --shell-nav-label-z-index: 2;
   --shell-nav-focus-ring-layer: 3;
-  --shell-header-divider-width: 1px;
-  --shell-header-divider-height: 18px;
-  --shell-header-divider-margin: clamp(6px, .8vw, 14px);
+  --shell-header-trailing-gap: clamp(14px, 1.8vw, 30px);
   --shell-header-actions-gap: 4px;
   --shell-header-action-size: 40px;
   --shell-header-menu-offset: 6px;

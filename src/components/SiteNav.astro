@@ -12,9 +12,18 @@ const { locale, section, localeOptions } = Astro.props;
 const messages = getMessages(locale);
 const links = site.nav.map((item) => ({ ...item, href: sectionHref(item.key, locale), label: messages.nav[item.key] }));
 const hasLanguageMenu = localeOptions.length > 1;
-const hasHeaderActions = hasLanguageMenu;
 const currentLocaleLabel = locales[locale].label;
 const languageMenuLabel = messages.common.languageMenu(currentLocaleLabel);
+const themeChoices = [
+  { value: 'auto', icon: 'monitor', label: messages.common.themeAuto },
+  { value: 'light', icon: 'sun', label: messages.common.themeLight },
+  { value: 'dark', icon: 'moon', label: messages.common.themeDark },
+] as const;
+const themeMenuLabels = {
+  auto: messages.common.appearanceMenu(messages.common.themeAuto),
+  light: messages.common.appearanceMenu(messages.common.themeLight),
+  dark: messages.common.appearanceMenu(messages.common.themeDark),
+};
 ---
 <div class="header-trailing">
   <nav class="main-nav" aria-label={messages.common.mainNavigation}>
@@ -24,39 +33,66 @@ const languageMenuLabel = messages.common.languageMenu(currentLocaleLabel);
       {section === item.key && <i class="nav-marker" aria-hidden="true"></i>}
     </ActionLink>)}
   </nav>
-  {hasHeaderActions && <>
-    <span class="header-divider" aria-hidden="true"></span>
-    <div class="header-actions" role="group" aria-label={messages.common.siteControls}>
-      {hasLanguageMenu && (
-        <details class="header-menu language-menu" data-header-menu>
-          <summary class="header-action-trigger" aria-label={languageMenuLabel} aria-haspopup="true" aria-expanded="false">
+  <div class="header-actions" role="group" aria-label={messages.common.siteControls}>
+    <details class="header-menu theme-menu" data-header-menu>
+      <summary class="header-action-trigger theme-trigger" data-theme-menu-trigger
+        data-label-auto={themeMenuLabels.auto}
+        data-label-light={themeMenuLabels.light}
+        data-label-dark={themeMenuLabels.dark}
+        aria-label={themeMenuLabels.auto}
+        aria-haspopup="true"
+        aria-expanded="false">
+        <md-ripple for="" aria-hidden="true"></md-ripple>
+        <md-focus-ring aria-hidden="true"></md-focus-ring>
+        <span class="header-action-icon theme-toggle-icons" aria-hidden="true">
+          <span class="theme-glyph theme-glyph-sun"><Icon name="sun" size={iconSizes.gallery} /></span>
+          <span class="theme-glyph theme-glyph-moon"><Icon name="moon" size={iconSizes.gallery} /></span>
+        </span>
+        <span class="header-tip" data-theme-tip aria-hidden="true">{themeMenuLabels.auto}</span>
+      </summary>
+      <div class="header-menu-panel" role="group" aria-label={messages.common.appearance}>
+        {themeChoices.map((choice) => (
+          <button type="button" class="header-menu-option" data-theme-choice={choice.value} data-menu-close-on-click aria-pressed="false">
             <md-ripple for="" aria-hidden="true"></md-ripple>
             <md-focus-ring aria-hidden="true"></md-focus-ring>
-            <span class="header-action-icon" aria-hidden="true"><Icon name="languages" size={iconSizes.gallery} /></span>
-            <span class="header-tip" aria-hidden="true">{languageMenuLabel}</span>
-          </summary>
-          <div class="header-menu-panel" role="group" aria-label={messages.common.language}>
-            {localeOptions.map((option) => option.current ? (
-              <span class="header-menu-option is-current" aria-current="true" lang={option.locale}>
-                <span class="header-menu-option-copy">
-                  <span class="header-menu-option-label">{option.label}</span>
-                </span>
-                <span class="header-menu-check" aria-hidden="true"><Icon name="check" size={iconSizes.arrow} /></span>
+            <span class="header-menu-option-main">
+              <span class="header-menu-option-icon" aria-hidden="true"><Icon name={choice.icon} size={iconSizes.default} /></span>
+              <span class="header-menu-option-label">{choice.label}</span>
+            </span>
+            <span class="header-menu-check" aria-hidden="true"><Icon name="check" size={iconSizes.arrow} /></span>
+          </button>
+        ))}
+      </div>
+    </details>
+    {hasLanguageMenu && (
+      <details class="header-menu language-menu" data-header-menu>
+        <summary class="header-action-trigger" aria-label={languageMenuLabel} aria-haspopup="true" aria-expanded="false">
+          <md-ripple for="" aria-hidden="true"></md-ripple>
+          <md-focus-ring aria-hidden="true"></md-focus-ring>
+          <span class="header-action-icon" aria-hidden="true"><Icon name="languages" size={iconSizes.gallery} /></span>
+          <span class="header-tip" aria-hidden="true">{languageMenuLabel}</span>
+        </summary>
+        <div class="header-menu-panel" role="group" aria-label={messages.common.language}>
+          {localeOptions.map((option) => option.current ? (
+            <span class="header-menu-option is-current" aria-current="true" lang={option.locale}>
+              <span class="header-menu-option-copy">
+                <span class="header-menu-option-label">{option.label}</span>
               </span>
-            ) : (
-              <ActionLink variant="plain" class="header-menu-option" href={option.href} hreflang={option.locale}
-                aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
-                <span class="header-menu-option-copy">
-                  <span class="header-menu-option-label" lang={option.locale}>{option.label}</span>
-                  {option.fallback && <span class="header-menu-option-hint">{messages.common.languageFallbackHint}</span>}
-                </span>
-              </ActionLink>
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
-  </>}
+              <span class="header-menu-check" aria-hidden="true"><Icon name="check" size={iconSizes.arrow} /></span>
+            </span>
+          ) : (
+            <ActionLink variant="plain" class="header-menu-option" href={option.href} hreflang={option.locale}
+              aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
+              <span class="header-menu-option-copy">
+                <span class="header-menu-option-label" lang={option.locale}>{option.label}</span>
+                {option.fallback && <span class="header-menu-option-hint">{messages.common.languageFallbackHint}</span>}
+              </span>
+            </ActionLink>
+          ))}
+        </div>
+      </details>
+    )}
+  </div>
 </div>
 <details class="drawer-fallback">
   <summary aria-label={messages.common.siteNavigation}>
@@ -69,30 +105,47 @@ const languageMenuLabel = messages.common.languageMenu(currentLocaleLabel);
         <span class="nav-label"><span>{item.label}</span></span>
       </ActionLink>)}
     </nav>
-    {hasHeaderActions && (
-      <div class="drawer-utilities" role="group" aria-label={messages.common.siteControls}>
-        {hasLanguageMenu && (
-          <div class="drawer-utility-group" data-utility="language">
-            <span class="drawer-utility-label" id="drawer-language-label">
-              <Icon name="languages" size={iconSizes.sm} />
-              <span>{messages.common.language}</span>
-            </span>
-            <div class="locale-segmented" role="group" aria-labelledby="drawer-language-label" data-count={localeOptions.length}>
-              {localeOptions.map((option) => option.current ? (
-                <span class="locale-pill is-current" aria-current="true" lang={option.locale}>
-                  <span>{option.label}</span>
-                </span>
-              ) : (
-                <ActionLink variant="plain" class="locale-pill" href={option.href} hreflang={option.locale}
-                  aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
-                  <span lang={option.locale}>{option.label}</span>
-                </ActionLink>
-              ))}
-            </div>
-          </div>
-        )}
+    <div class="drawer-utilities" role="group" aria-label={messages.common.siteControls}>
+      <div class="drawer-utility-group" data-utility="theme">
+        <span class="drawer-utility-label" id="drawer-theme-label">
+          <span class="drawer-theme-icon theme-toggle-icons" aria-hidden="true">
+            <span class="theme-glyph theme-glyph-sun"><Icon name="sun" size={iconSizes.sm} /></span>
+            <span class="theme-glyph theme-glyph-moon"><Icon name="moon" size={iconSizes.sm} /></span>
+          </span>
+          <span>{messages.common.appearance}</span>
+        </span>
+        <div class="drawer-segmented" role="group" aria-labelledby="drawer-theme-label" data-columns="3">
+          {themeChoices.map((choice) => (
+            <button type="button" class="segmented-pill" data-theme-choice={choice.value} aria-pressed="false">
+              <md-ripple for="" aria-hidden="true"></md-ripple>
+              <md-focus-ring aria-hidden="true"></md-focus-ring>
+              <span class="segmented-icon" aria-hidden="true"><Icon name={choice.icon} size={iconSizes.sm} /></span>
+              <span>{choice.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
-    )}
+      {hasLanguageMenu && (
+        <div class="drawer-utility-group" data-utility="language">
+          <span class="drawer-utility-label" id="drawer-language-label">
+            <Icon name="languages" size={iconSizes.sm} />
+            <span>{messages.common.language}</span>
+          </span>
+          <div class="drawer-segmented" role="group" aria-labelledby="drawer-language-label" data-count={localeOptions.length}>
+            {localeOptions.map((option) => option.current ? (
+              <span class="segmented-pill is-current" aria-current="true" lang={option.locale}>
+                <span>{option.label}</span>
+              </span>
+            ) : (
+              <ActionLink variant="plain" class="segmented-pill" href={option.href} hreflang={option.locale}
+                aria-label={option.fallback ? messages.common.switchLanguageFallback(option.label) : messages.common.switchLanguage(option.label)}>
+                <span lang={option.locale}>{option.label}</span>
+              </ActionLink>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   </div>
 </details>
 <md-icon-button class="drawer-button" data-drawer-toggle aria-label={messages.common.openNavigation} aria-controls="site-drawer" aria-expanded="false">

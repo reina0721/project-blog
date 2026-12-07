@@ -15,7 +15,7 @@
   .drawer-fallback[open] > .drawer-content {
     position:absolute; right:0; top:100%; width:var(--drawer-nav-width-mobile);
     max-height:calc(100dvh - var(--bar-height) - 24px);
-    padding:var(--drawer-nav-padding-mobile); border-radius:var(--drawer-nav-border-radius-mobile); background:var(--surface);
+    padding:var(--drawer-nav-padding-mobile); border-radius:var(--drawer-nav-border-radius-mobile); background:var(--surface-elevated);
     box-shadow:var(--drawer-nav-box-shadow-mobile);
   }
   :root[data-drawer-ready] .drawer-fallback { display:none; }
@@ -68,11 +68,11 @@
   .drawer-nav .drawer-item[data-nav-pending] { color:var(--md-sys-color-on-secondary-container); background:var(--md-sys-color-secondary-container); }
   .drawer-nav .drawer-item > md-ripple { inset:0; block-size:auto; border-radius:inherit; }
 
-  /* 抽屉底部拇指区偏好停靠栏 */
+  /* 抽屉底部拇指区偏好停靠栏（纯留白 + Material 3 无边框表面层级） */
   .drawer-utilities {
     flex:none; margin-top:auto;
     padding:var(--drawer-utilities-padding-top-mobile) 4px 4px;
-    border-top:1px solid var(--line);
+    border:0;
     display:grid; gap:var(--drawer-utilities-gap-mobile);
   }
   .drawer-utility-group { display:grid; gap:var(--drawer-utility-group-gap-mobile); }
@@ -80,62 +80,75 @@
     display:inline-flex; align-items:center; gap:6px; padding-inline:6px;
     color:var(--muted); font:var(--drawer-utility-label-font);
   }
-  .locale-segmented {
+  .drawer-theme-icon { inline-size:15px; block-size:15px; flex:none; }
+  .drawer-segmented {
     display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
     padding:var(--drawer-segmented-padding-mobile); gap:var(--drawer-segmented-gap-mobile);
-    border:1px solid var(--card-line); border-radius:var(--radius-pill); background:var(--drawer-segmented-surface);
+    border:0; border-radius:var(--radius-pill);
+    background:var(--drawer-segmented-surface);
+    box-shadow:var(--drawer-segmented-shadow);
   }
-  .locale-segmented:has(> :nth-child(3)) {
+  .drawer-segmented[data-columns="3"] {
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+  }
+  .drawer-segmented:not([data-columns]):has(> :nth-child(3)) {
     display:flex; flex-wrap:wrap; gap:6px; padding:0;
-    border:0; border-radius:0; background:transparent;
+    border-radius:0; background:transparent; box-shadow:none;
   }
-  .locale-pill {
+  .segmented-pill {
     position:relative; isolation:isolate;
-    display:inline-flex; align-items:center; justify-content:center;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
     min-height:var(--drawer-segmented-item-min-height-mobile);
-    padding:6px 12px; border-radius:var(--radius-pill);
-    color:var(--md-sys-color-on-surface-variant); font:var(--drawer-segmented-font);
-    text-align:center; white-space:nowrap;
+    padding:6px 8px; border:0; border-radius:var(--radius-pill);
+    background:transparent; color:var(--md-sys-color-on-surface-variant);
+    font:var(--drawer-segmented-font); text-align:center; white-space:nowrap;
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
     --md-focus-ring-shape:var(--radius-pill);
   }
-  .locale-segmented:has(> :nth-child(3)) .locale-pill {
+  .segmented-pill > :is(md-ripple,md-focus-ring):not(:defined) { display:none; }
+  .segmented-pill:focus-visible:has(> md-focus-ring:defined) { outline:none; }
+  .drawer-segmented:not([data-columns]):has(> :nth-child(3)) .segmented-pill {
     flex:1 1 auto;
-    border:1px solid var(--card-line);
     background:var(--drawer-segmented-surface);
+    box-shadow:var(--drawer-segmented-shadow);
   }
-  .locale-pill > span { position:relative; z-index:1; }
-  .locale-pill > md-ripple { inset:0; border-radius:inherit; z-index:0; }
-  .locale-pill.is-current,
-  .locale-segmented:has(> :nth-child(3)) .locale-pill.is-current {
-    border-color:transparent;
+  .segmented-pill > span { position:relative; z-index:1; }
+  .segmented-icon { display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .segmented-icon > svg { display:block; }
+  .segmented-pill > md-ripple { inset:0; border-radius:inherit; z-index:0; }
+  .segmented-pill.is-current,
+  .segmented-pill[aria-pressed="true"],
+  .drawer-segmented:not([data-columns]):has(> :nth-child(3)) .segmented-pill.is-current {
+    --md-ripple-hover-opacity:0;
     color:var(--md-sys-color-on-secondary-container);
     background:var(--md-sys-color-secondary-container);
-    box-shadow:var(--drawer-segmented-active-shadow);
-    cursor:default;
-  }
-  .locale-segmented:has([data-nav-pending]) .locale-pill.is-current {
-    color:var(--md-sys-color-on-surface-variant);
-    background:transparent;
     box-shadow:none;
   }
-  .locale-segmented:has(> :nth-child(3)):has([data-nav-pending]) .locale-pill.is-current {
+  .segmented-pill.is-current:not(button) { cursor:default; }
+  .drawer-segmented:has([data-nav-pending]) .segmented-pill.is-current {
+    color:var(--md-sys-color-on-surface-variant);
+    background:transparent;
+  }
+  .drawer-segmented:not([data-columns]):has(> :nth-child(3)):has([data-nav-pending]) .segmented-pill.is-current {
     background:var(--drawer-segmented-surface);
   }
-  .locale-pill[data-nav-pending] {
+  .segmented-pill[data-nav-pending] {
     color:var(--md-sys-color-on-secondary-container);
     background:var(--md-sys-color-secondary-container);
-    box-shadow:var(--drawer-segmented-active-shadow);
   }
   @media (hover:hover) {
-    .locale-pill.action-link:hover { color:var(--action-ink); }
-    .locale-pill.action-link:not(:has(> md-ripple:defined)):hover { background:var(--state-hover-fill); }
+    .segmented-pill:not(.is-current,[aria-pressed="true"]):hover { color:var(--action-ink); }
+    .segmented-pill:not(.is-current,[aria-pressed="true"]):not(:has(> md-ripple:defined)):hover { background:var(--state-hover-fill); }
+  }
+  @media (scripting:none) {
+    .drawer-utility-group[data-utility="theme"] { display:none; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    .locale-pill { transition:color var(--motion-state-duration) var(--motion-state-easing), background-color var(--motion-state-duration) var(--motion-state-easing); }
+    .segmented-pill { transition:color var(--motion-state-duration) var(--motion-state-easing), background-color var(--motion-state-duration) var(--motion-state-easing); }
   }
   @media (prefers-reduced-motion:reduce) {
     :root[data-drawer-active] { --drawer-duration:0ms; }
     :root[data-drawer-active] .site-viewport { transform:none; }
-    .locale-pill > md-ripple { visibility:hidden; }
+    .segmented-pill > md-ripple { visibility:hidden; }
   }
 }

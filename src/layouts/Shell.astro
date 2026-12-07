@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import ActionLink from '../components/ActionLink.astro';
 import RouteProgress from '../components/RouteProgress.astro';
 import SiteNav from '../components/SiteNav.astro';
-import { reading as readingSettings } from '../config/behavior';
+import { reading as readingSettings, theme as themeSettings } from '../config/behavior';
 import { iconSizes, theme } from '../design-system/index.mjs';
 import { defaultLocale, buildLocaleOptions, getMessages, localeEntries, missingHref, sectionHref, type Locale, type LocaleLink, type Section } from '../config/i18n';
 import { site } from '../config/site';
@@ -38,7 +38,7 @@ const localeOptions = buildLocaleOptions(locale, localeLinks, section ?? 'home')
 <html lang={locale}>
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content={theme.seed} /><meta name="description" content={description} />
+    <meta name="theme-color" content={theme.paper} /><meta name="description" content={description} />
     <title>{title ? `${title} · ${site.brand}` : `${site.name} · ${site.brand}`}</title>
     <link rel="icon" href={site.favicon} />
     {missing && <meta name="robots" content="noindex" />}
@@ -48,7 +48,25 @@ const localeOptions = buildLocaleOptions(locale, localeLinks, section ?? 'home')
     ))}
     {!missing && alternateLinks.length > 0 && defaultLink && <link rel="alternate" hreflang="x-default" href={siteUrl ? new URL(defaultLink.href, siteUrl) : defaultLink.href} />}
     <slot name="head" />
-    <script is:inline define:vars={{ readingHistoryKey: readingSettings.historyKey }}>
+    <script is:inline define:vars={{
+      readingHistoryKey: readingSettings.historyKey,
+      themeStorageKey: themeSettings.storageKey,
+      lightThemeColor: theme.paper,
+      darkThemeColor: theme.dark.paper,
+    }}>
+      (() => {
+        let stored = null;
+        try { stored = localStorage.getItem(themeStorageKey); } catch {}
+        const pref = stored === 'light' || stored === 'dark' ? stored : 'auto';
+        const resolved = pref === 'auto'
+          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : pref;
+        const root = document.documentElement;
+        root.dataset.themePreference = pref;
+        root.dataset.theme = resolved;
+        document.querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', resolved === 'dark' ? darkThemeColor : lightThemeColor);
+      })();
       // Reading history from older builds predates Astro's navigation index.
       if (history.state?.[readingHistoryKey] && !Number.isInteger(history.state.index)) {
         history.replaceState({ ...history.state, index: 0, scrollX, scrollY }, '');
@@ -86,6 +104,7 @@ const localeOptions = buildLocaleOptions(locale, localeLinks, section ?? 'home')
     <script>
       import '@material/web/ripple/ripple.js';
       import '@material/web/focus/md-focus-ring.js';
+      import '../lib/theme';
       import '../lib/motion';
       import '../lib/header-scroll';
       import '../lib/article-gallery';
