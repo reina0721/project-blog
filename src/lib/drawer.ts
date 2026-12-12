@@ -135,7 +135,7 @@ function installDrawer() {
   // Leave the outer edge to the browser/OS. Register a non-passive move
   // listener only while a potential horizontal pull is in progress.
   document.addEventListener('touchstart', event => {
-    if (!narrow.matches || event.touches.length !== 1 || departing || root.hasAttribute('data-gallery-open')) { end(true); return; }
+    if (!narrow.matches || event.touches.length !== 1 || departing || root.hasAttribute('data-gallery-open') || root.hasAttribute('data-friend-dialog-open')) { end(true); return; }
     const touch = event.touches[0];
     if (!dialog.open && (touch.clientX < drawerGesture.edgeStartPx || touch.clientX > drawerGesture.edgeEndPx)) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"], pre')) return;

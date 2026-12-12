@@ -39,8 +39,10 @@ const messages = {
   },
   links: {
     description: 'Browse personal sites from friends and the references that inspired this site.', heading: 'Site directory',
-    friends: 'Friends’ sites', references: 'Design references', empty: 'There are no sites in this group yet.',
+    empty: 'There are no sites listed here yet.',
+    close: 'Back', visit: 'Visit Website', dialogLabel: 'Site details',
     count: (count) => `${count} ${count === 1 ? 'site' : 'sites'}`,
+    openDetail: (name) => `View details for ${name}`,
   },
   about: { heading: 'Get to know me', identity: 'Profile' },
   article: {

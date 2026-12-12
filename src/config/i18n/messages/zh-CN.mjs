@@ -48,9 +48,12 @@ export default {
   },
   links: {
     description: '浏览好友的个人站点与本站的设计参考。', heading: '站点目录',
-    friends: '好友站点', references: '设计参考', empty: '没有一个朋友，好可怜。',
+    empty: '没有一个朋友，好可怜。',
+    close: '返回', visit: '访问站点', dialogLabel: '站点详情',
     /** @param {number} count */
     count: (count) => `${count} 个站点`,
+    /** @param {string} name */
+    openDetail: (name) => `查看 ${name} 的站点详情`,
   },
   about: { heading: '认识我', identity: '身份' },
   article: {

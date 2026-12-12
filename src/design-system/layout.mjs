@@ -6,7 +6,7 @@ export const iconSizes = {
 };
 
 export const iconStroke = { standard: 1.75, navigation: 1.7, drawer: 2, gallery: 1.8 };
-export const avatarSizes = { portrait: 720, profile: 94, directory: 48 };
+export const avatarSizes = { portrait: 720, profile: 94, directory: 384 };
 
 export const breakpoints = {
   navigation: design.navigation.mobileBreakpointPx,

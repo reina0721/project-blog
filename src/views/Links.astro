@@ -1,19 +1,32 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import MaterialEntry from '../components/MaterialEntry.astro';
 import Icon from '../components/Icon.astro';
 import { avatarSizes, iconSizes } from '../design-system/index.mjs';
 import { getMessages, localizedValue, type Locale } from '../config/i18n';
 import { designReferences, friends, site } from '../config/site';
+import '../styles/action-feedback.css';
 import '../styles/pages.css';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const messages = getMessages(locale);
-const groups = [
-  { title: messages.links.friends, entries: friends },
-  ...(site.sample ? [{ title: messages.links.references, entries: designReferences }] : []),
-];
+const entries = (site.sample ? [...friends, ...designReferences] : friends).map((friend, index) => {
+  const title = (friend.title ? localizedValue(friend.title, locale) : undefined) || friend.name;
+  const description = (friend.description ? localizedValue(friend.description, locale) : undefined) ?? '';
+  const note = (friend.note ? localizedValue(friend.note, locale) : undefined) ?? '';
+  const initial = Array.from(friend.name.trim())[0] ?? '';
+  const tone = index % 3 === 1 ? 'alt' : 'primary';
+  return {
+    name: friend.name,
+    title,
+    url: friend.url,
+    description,
+    note,
+    avatar: friend.avatar ?? '',
+    initial,
+    tone,
+  };
+});
 ---
 
 <Shell locale={locale} title={messages.nav.links} description={messages.links.description} section="links">
@@ -21,29 +34,103 @@ const groups = [
     <header class="view-head" data-enter-group>
       <div>
         <p class="section-label"><span class="section-marker"><Icon name="arrow-up-right" size={iconSizes.sm} /></span> {messages.nav.links}</p>
-        <h1>{messages.links.heading}</h1>
+        <div class="heading-line">
+          <h1>{messages.links.heading}</h1>
+          <span class="collection-count">{messages.links.count(entries.length)}</span>
+        </div>
       </div>
     </header>
-    <div class="directory-groups">
-      {groups.map((group) => (
-        <section class="directory-group" data-enter-group>
-          <div class="panel-heading"><h2>{group.title}</h2><span>{messages.links.count(group.entries.length)}</span></div>
-          {group.entries.length === 0 && <p class="panel-empty">{messages.links.empty}</p>}
-          <ul class="friend-grid" style={{ '--site-count': group.entries.length }}>
-            {group.entries.map((friend) => (
-              <li>
-                <MaterialEntry class="friend-hit" label={friend.name} href={friend.url} rel="external" direction="external">
-                  <span slot="start" class="friend-avatar" aria-hidden="true">
-                    {friend.avatar ? <img src={friend.avatar} alt="" loading="lazy" width={avatarSizes.directory} height={avatarSizes.directory} /> : Array.from(friend.name)[0]}
-                  </span>
-                  <span slot="headline" class="friend-name"><span data-action-label>{friend.name}</span> <span class="friend-direction"><Icon name="arrow-up-right" size={iconSizes.xs} cue /></span></span>
-                  {friend.description && <span slot="supporting" class="friend-description">{localizedValue(friend.description, locale)}</span>}
-                </MaterialEntry>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+
+    {entries.length === 0 ? (
+      <p class="panel-empty" data-enter-group>{messages.links.empty}</p>
+    ) : (
+      <ul class="friend-grid" data-friend-wall data-enter-group>
+        {entries.map((entry) => (
+          <li class="friend-item">
+            <a
+              class="action-link friend-card"
+              href={entry.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={messages.links.openDetail(entry.title)}
+              aria-haspopup="dialog"
+              data-friend-card
+              data-friend-name={entry.name}
+              data-friend-title={entry.title}
+              data-friend-desc={entry.description}
+              data-friend-note={entry.note}
+              data-friend-avatar={entry.avatar}
+              data-friend-initial={entry.initial}
+              data-friend-tone={entry.tone}
+            >
+              <span class="friend-cover" data-tone={entry.tone}>
+                <span class="friend-cover-fallback" aria-hidden="true">{entry.initial}</span>
+                {entry.avatar && (
+                  <img
+                    class="friend-cover-image"
+                    src={entry.avatar}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width={avatarSizes.directory}
+                    height={avatarSizes.directory}
+                  />
+                )}
+                <md-ripple aria-hidden="true"></md-ripple>
+              </span>
+              <span class="friend-badge" aria-hidden="true">{entry.name}</span>
+              <md-focus-ring aria-hidden="true"></md-focus-ring>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
+
+  <dialog class="friend-dialog" data-friend-dialog aria-labelledby="friend-dialog-title">
+    <div class="friend-dialog-panel" tabindex="-1">
+      <div class="friend-dialog-body">
+        <div class="friend-dialog-head">
+          <h2 id="friend-dialog-title" class="friend-dialog-title" data-friend-dialog-title></h2>
+          <p class="friend-dialog-desc" data-friend-dialog-desc hidden></p>
+        </div>
+        <blockquote class="friend-dialog-note" data-friend-dialog-note hidden></blockquote>
+        <div class="friend-dialog-media" data-friend-dialog-media data-tone="primary" aria-hidden="true">
+          <span class="friend-cover-fallback" data-friend-dialog-fallback></span>
+          <img
+            class="friend-dialog-avatar"
+            data-friend-dialog-avatar
+            alt=""
+            width={avatarSizes.directory}
+            height={avatarSizes.directory}
+            hidden
+          />
+        </div>
+      </div>
+      <div class="friend-dialog-actions">
+        <button type="button" class="friend-dialog-btn friend-dialog-close" data-friend-dialog-close>
+          <md-ripple aria-hidden="true"></md-ripple>
+          <md-focus-ring aria-hidden="true"></md-focus-ring>
+          <span>{messages.links.close}</span>
+        </button>
+        <a
+          class="action-link friend-dialog-btn friend-dialog-visit"
+          data-friend-dialog-visit
+          data-direction="external"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <md-ripple aria-hidden="true"></md-ripple>
+          <md-focus-ring aria-hidden="true"></md-focus-ring>
+          <span data-action-label>{messages.links.visit}</span>
+          <Icon name="arrow-up-right" size={iconSizes.arrow} cue />
+        </a>
+      </div>
+    </div>
+  </dialog>
 </Shell>
+<script>
+  import '../lib/press-feedback';
+  import '../lib/links-wall';
+</script>

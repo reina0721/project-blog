@@ -44,6 +44,10 @@ export interface DesignSettings {
       palette: 'theme' | HexColor;
     };
   };
+  links: {
+    maxWidthPx: number;
+    cardMinWidthPx: number;
+  };
   gallery: {
     thumbnailSizePx: { regular: number; compact: number };
     openDurationMs: number;

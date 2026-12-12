@@ -43,4 +43,8 @@
   --home-recent-surface: color-mix(in srgb, var(--blue) 3%, var(--surface));
   --pages-timeline-line-color: color-mix(in srgb, var(--blue) 40%, var(--surface));
   --pages-profile-surface: linear-gradient(115deg, color-mix(in srgb, var(--blue) 13%, var(--surface)), var(--quiet-blue) 70%);
+  --pages-friend-dialog-shadow: 0 24px 60px color-mix(in srgb, var(--shadow-ink) 18%, transparent), 0 6px 18px color-mix(in srgb, var(--shadow-ink) 9%, transparent);
+  --pages-friend-dialog-backdrop-blur: 5px;
+  --pages-friend-cover-fallback-pattern: radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 62%);
+  --pages-friend-cover-alt-pattern: radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--friend-alt-ink) 16%, transparent), transparent 64%);
 }

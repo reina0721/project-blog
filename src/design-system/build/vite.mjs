@@ -5,7 +5,7 @@ const px = value => `${value}px`;
 const ms = value => `${value}ms`;
 const rem = defaultPixels => `${defaultPixels / 16}rem`;
 
-const { global: appearance, home, article, gallery } = design;
+const { global: appearance, home, article, links, gallery } = design;
 const { titleHover, blogList, body } = article;
 const titleHoverColors = { theme: 'var(--display-ink)', inherit: 'var(--action-ink)' };
 const { min: proseMin, max: proseMax } = body.fontSizePx;
@@ -78,6 +78,8 @@ const variables = {
   'pages-blog-card-padding-block-compact': px(blogList.compactCardPaddingPx.vertical),
   'pages-blog-card-padding-inline-compact': px(blogList.compactCardPaddingPx.horizontal),
   'pages-reading-page-max-width': px(body.maxWidthPx),
+  'pages-directory-page-max-width': px(links.maxWidthPx),
+  'pages-friend-grid-min-card': px(links.cardMinWidthPx),
   'article-prose-font-size': proseFluidSize,
   'article-prose-line-height': body.lineHeight,
   'gallery-thumbnail-size': px(gallery.thumbnailSizePx.regular),
@@ -120,6 +122,7 @@ const darkVariables = {
   'card-fallback-shadow': '0 4px 16px color-mix(in srgb, var(--shadow-ink) 38%, transparent)',
   'card-fallback-hover-shadow': '0 6px 22px color-mix(in srgb, var(--shadow-ink) 48%, transparent)',
   'shell-header-menu-shadow': '0 14px 36px color-mix(in srgb, var(--shadow-ink) 52%, transparent), 0 3px 10px color-mix(in srgb, var(--shadow-ink) 32%, transparent)',
+  'pages-friend-dialog-shadow': '0 28px 70px color-mix(in srgb, var(--shadow-ink) 62%, transparent), 0 8px 22px color-mix(in srgb, var(--shadow-ink) 38%, transparent)',
   'drawer-nav-box-shadow-mobile': '0 10px 30px color-mix(in srgb, var(--shadow-ink) 48%, transparent)',
   'drawer-panel-box-shadow-mobile': '4px 0 28px color-mix(in srgb, var(--shadow-ink) 44%, transparent)',
   'drawer-segmented-shadow': '0 2px 8px color-mix(in srgb, var(--shadow-ink) 26%, transparent)',
